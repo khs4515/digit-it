@@ -6,9 +6,9 @@ import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/UI';
 
 const PROFILES = [
-  { key: 'student', label: 'Student', emailHint: 'student@scholarpulse.edu', desc: 'Take exams and view study plan' },
-  { key: 'instructor', label: 'Instructor', emailHint: 'instructor@scholarpulse.edu', desc: 'Manage courses, AI quiz and reports' },
-  { key: 'admin', label: 'Admin', emailHint: 'admin@scholarpulse.edu', desc: 'Manage users and enrollments' },
+  { key: 'student', label: 'Student', desc: 'Take exams and view study plan' },
+  { key: 'instructor', label: 'Instructor', desc: 'Manage courses, AI quiz and reports' },
+  { key: 'admin', label: 'Admin', desc: 'Manage users and enrollments' },
 ];
 
 export default function LoginPage() {
@@ -261,11 +261,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={
-                    mode === 'login'
-                      ? PROFILES.find((p) => p.key === profile)?.emailHint || 'you@scholarpulse.edu'
-                      : 'you@scholarpulse.edu'
-                  }
+                  placeholder="you@scholarpulse.edu"
                 />
               </div>
 
