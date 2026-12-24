@@ -6,9 +6,9 @@ import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/UI';
 
 const PROFILES = [
-  { key: 'student', label: 'Student', email: 'student@scholarpulse.edu', pass: 'Student@123', desc: 'Take exams and view study plan' },
-  { key: 'instructor', label: 'Instructor', email: 'instructor@scholarpulse.edu', pass: 'Instructor@123', desc: 'Manage courses, AI quiz and reports' },
-  { key: 'admin', label: 'Admin', email: 'admin@scholarpulse.edu', pass: 'Admin@123', desc: 'Manage users and enrollments' },
+  { key: 'student', label: 'Student', emailHint: 'student@scholarpulse.edu', desc: 'Take exams and view study plan' },
+  { key: 'instructor', label: 'Instructor', emailHint: 'instructor@scholarpulse.edu', desc: 'Manage courses, AI quiz and reports' },
+  { key: 'admin', label: 'Admin', emailHint: 'admin@scholarpulse.edu', desc: 'Manage users and enrollments' },
 ];
 
 export default function LoginPage() {
@@ -16,8 +16,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState('login');
   const [profile, setProfile] = useState('student');
-  const [email, setEmail] = useState(PROFILES[0].email);
-  const [password, setPassword] = useState(PROFILES[0].pass);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [rollNumber, setRollNumber] = useState('');
   const [department, setDepartment] = useState('Computer Science');
@@ -88,22 +88,16 @@ export default function LoginPage() {
   function selectProfile(acc) {
     setMode('login');
     setProfile(acc.key);
-    setEmail(acc.email);
-    setPassword(acc.pass);
+    setEmail('');
+    setPassword('');
     setError('');
   }
 
   function switchMode(nextMode) {
     setMode(nextMode);
+    setEmail('');
+    setPassword('');
     setError('');
-    if (nextMode === 'register') {
-      setEmail('');
-      setPassword('');
-    } else {
-      const current = PROFILES.find((p) => p.key === profile) || PROFILES[0];
-      setEmail(current.email);
-      setPassword(current.pass);
-    }
   }
 
   return (
@@ -263,12 +257,15 @@ export default function LoginPage() {
                 <label className="label-text">Email Address</label>
                 <input
                   type="email"
-                  className={`input-field ${mode === 'login' ? 'bg-slate-50 text-slate-600' : ''}`}
+                  className="input-field"
                   required
-                  readOnly={mode === 'login'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@scholarpulse.edu"
+                  placeholder={
+                    mode === 'login'
+                      ? PROFILES.find((p) => p.key === profile)?.emailHint || 'you@scholarpulse.edu'
+                      : 'you@scholarpulse.edu'
+                  }
                 />
               </div>
 
@@ -276,9 +273,8 @@ export default function LoginPage() {
                 <label className="label-text">Password</label>
                 <input
                   type="password"
-                  className={`input-field ${mode === 'login' ? 'bg-slate-50 text-slate-600' : ''}`}
+                  className="input-field"
                   required
-                  readOnly={mode === 'login'}
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
