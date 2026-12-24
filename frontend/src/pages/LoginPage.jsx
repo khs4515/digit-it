@@ -5,18 +5,19 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/UI';
 
-const DEMO_ACCOUNTS = [
-  { role: 'Admin', email: 'admin@scholarpulse.edu', pass: 'Admin@123', desc: 'Manage users, courses & enrollments' },
-  { role: 'Instructor', email: 'instructor@scholarpulse.edu', pass: 'Instructor@123', desc: 'Upload notes, AI quiz review & analytics' },
-  { role: 'Student', email: 'student@scholarpulse.edu', pass: 'Student@123', desc: 'Take timed exams & view study plan' },
+const PROFILES = [
+  { key: 'student', label: 'Student', email: 'student@scholarpulse.edu', pass: 'Student@123', desc: 'Take exams and view study plan' },
+  { key: 'instructor', label: 'Instructor', email: 'instructor@scholarpulse.edu', pass: 'Instructor@123', desc: 'Manage courses, AI quiz and reports' },
+  { key: 'admin', label: 'Admin', email: 'admin@scholarpulse.edu', pass: 'Admin@123', desc: 'Manage users and enrollments' },
 ];
 
 export default function LoginPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('student@scholarpulse.edu');
-  const [password, setPassword] = useState('Student@123');
+  const [profile, setProfile] = useState('student');
+  const [email, setEmail] = useState(PROFILES[0].email);
+  const [password, setPassword] = useState(PROFILES[0].pass);
   const [fullName, setFullName] = useState('');
   const [rollNumber, setRollNumber] = useState('');
   const [department, setDepartment] = useState('Computer Science');
@@ -84,11 +85,25 @@ export default function LoginPage() {
     }
   }
 
-  function fillDemo(acc) {
+  function selectProfile(acc) {
     setMode('login');
+    setProfile(acc.key);
     setEmail(acc.email);
     setPassword(acc.pass);
     setError('');
+  }
+
+  function switchMode(nextMode) {
+    setMode(nextMode);
+    setError('');
+    if (nextMode === 'register') {
+      setEmail('');
+      setPassword('');
+    } else {
+      const current = PROFILES.find((p) => p.key === profile) || PROFILES[0];
+      setEmail(current.email);
+      setPassword(current.pass);
+    }
   }
 
   return (
@@ -150,7 +165,7 @@ export default function LoginPage() {
             <div className="mb-6 flex rounded-lg bg-slate-100 p-1">
               <button
                 type="button"
-                onClick={() => { setMode('login'); setError(''); }}
+                onClick={() => switchMode('login')}
                 className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-all ${
                   mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -159,7 +174,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setMode('register'); setError(''); }}
+                onClick={() => switchMode('register')}
                 className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-all ${
                   mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -173,9 +188,34 @@ export default function LoginPage() {
             </h2>
             <p className="mt-1 text-xs text-slate-500">
               {mode === 'login'
-                ? 'Sign in or pick a demo account below.'
+                ? 'Select your profile and sign in.'
                 : 'Sign up as a student. Ask Admin for instructor access.'}
             </p>
+
+            {mode === 'login' && (
+              <div className="mt-5">
+                <p className="label-text">Select Profile</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {PROFILES.map((acc) => (
+                    <button
+                      key={acc.key}
+                      type="button"
+                      onClick={() => selectProfile(acc)}
+                      className={`rounded-lg border px-2 py-2 text-center text-xs font-semibold transition-all ${
+                        profile === acc.key
+                          ? 'border-blue-500 bg-blue-50 text-blue-700'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      {acc.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  {PROFILES.find((p) => p.key === profile)?.desc}
+                </p>
+              </div>
+            )}
 
             {error && (
               <div className="mt-4">
@@ -223,8 +263,9 @@ export default function LoginPage() {
                 <label className="label-text">Email Address</label>
                 <input
                   type="email"
-                  className="input-field"
+                  className={`input-field ${mode === 'login' ? 'bg-slate-50 text-slate-600' : ''}`}
                   required
+                  readOnly={mode === 'login'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@scholarpulse.edu"
@@ -235,8 +276,9 @@ export default function LoginPage() {
                 <label className="label-text">Password</label>
                 <input
                   type="password"
-                  className="input-field"
+                  className={`input-field ${mode === 'login' ? 'bg-slate-50 text-slate-600' : ''}`}
                   required
+                  readOnly={mode === 'login'}
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -296,35 +338,6 @@ export default function LoginPage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
-          </div>
-
-          {/* Demo Role Quick Fill */}
-          <div className="mt-5">
-            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Quick Demo Access (Click to Autofill)
-            </p>
-            <div className="grid gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.role}
-                  type="button"
-                  onClick={() => fillDemo(acc)}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
-                    mode === 'login' && email === acc.email
-                      ? 'border-blue-300 bg-blue-50/70'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">{acc.role}</p>
-                    <p className="text-[11px] text-slate-500">{acc.desc}</p>
-                  </div>
-                  <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">
-                    {acc.email}
-                  </code>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
