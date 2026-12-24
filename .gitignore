@@ -39,3 +39,6 @@ backend/logs/
 logs/
 backend/.env.bak-*
 *.bak-*
+
+# Local-only documentation
+docs/
