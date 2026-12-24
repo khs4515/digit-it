@@ -1,0 +1,38 @@
+# Render Blueprint for ScholarPulse FastAPI Backend
+# Provision a free/managed MySQL 8.0 database (e.g. Aiven or Railway)
+# and paste its mysql+pymysql://... URI into DATABASE_URL in the Render dashboard.
+services:
+  - type: web
+    name: scholarpulse-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTO_SEED
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: JWT_ISSUER
+        value: scholarpulse-api
+      - key: JWT_AUDIENCE
+        value: scholarpulse-clients
+      - key: JWT_ACCESS_EXPIRE_MINUTES
+        value: "30"
+      - key: ENFORCE_CAPTCHA
+        value: "true"
+      - key: LOG_RETENTION_DAYS
+        value: "7"
+      - key: ENVIRONMENT
+        value: production

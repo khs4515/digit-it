@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Environment & Secrets (NEVER commit real credentials or API keys!)
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Local dev databases & uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Node / Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime logs and deployment backups
+backend/logs/
+logs/
+backend/.env.bak-*
+*.bak-*
