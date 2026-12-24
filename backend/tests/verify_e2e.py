@@ -115,8 +115,8 @@ def main():
             "Bad password login",
         )
         admin = db.query(models.User).filter_by(email="admin@scholarpulse.edu").first()
-        inst = db.query(models.User).filter_by(email="instructor@scholarpulse.edu").first()
-        stu = db.query(models.User).filter_by(email="student@scholarpulse.edu").first()
+        inst = db.query(models.User).filter_by(email="rajesh.kulkarni@scholarpulse.edu").first()
+        stu = db.query(models.User).filter_by(email="2311cs040001@scholarpulse.edu").first()
         print("[PASS] 3. JWT & bcrypt authentication verified (invalid password -> 401)")
 
         # 4. Business Rule 1: Enrollment-only access

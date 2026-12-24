@@ -42,7 +42,7 @@ def test_unauthenticated_requests_are_blocked(client, seeded_db):
 
 
 def test_student_cannot_reach_admin_or_management_endpoints(client, seeded_db):
-    headers = login_headers(client, "student@scholarpulse.edu", "Student@123")
+    headers = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
     blocked = [
         ("get", "/api/v1/admin/users", None),
         ("get", "/api/v1/admin/overview", None),
@@ -76,7 +76,7 @@ def test_student_cannot_reach_admin_or_management_endpoints(client, seeded_db):
 
 
 def test_instructor_has_no_admin_or_student_permissions(client, seeded_db):
-    headers = login_headers(client, "instructor@scholarpulse.edu", "Instructor@123")
+    headers = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
     assert client.get("/api/v1/admin/users", headers=headers).status_code == 403
     assert client.get("/api/v1/admin/overview", headers=headers).status_code == 403
     assert client.get("/api/v1/admin/system/logs", headers=headers).status_code == 403
@@ -98,7 +98,7 @@ def test_instructor_has_no_admin_or_student_permissions(client, seeded_db):
 
 
 def test_instructors_cannot_access_other_instructors_courses(client, seeded_db):
-    inst1 = login_headers(client, "instructor@scholarpulse.edu", "Instructor@123")
+    inst1 = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
     inst2 = login_headers(client, "meera.nair@scholarpulse.edu", "Instructor@123")
     ml = seeded_db.query(Course).filter_by(code="DS402").first()
     ml_material = seeded_db.query(LearningMaterial).filter_by(course_id=ml.id).first()
@@ -114,12 +114,12 @@ def test_instructors_cannot_access_other_instructors_courses(client, seeded_db):
 
 
 def test_student_cannot_read_another_students_attempt_or_answers(client, seeded_db):
-    student = seeded_db.query(User).filter_by(email="student@scholarpulse.edu").first()
-    priya = seeded_db.query(User).filter_by(email="priya.patel@scholarpulse.edu").first()
+    student = seeded_db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
+    priya = seeded_db.query(User).filter_by(email="2311cs040002@scholarpulse.edu").first()
     priya_attempt = seeded_db.query(AssessmentAttempt).filter_by(student_id=priya.id).first()
     assert priya_attempt is not None
 
-    stu_headers = login_headers(client, "student@scholarpulse.edu", "Student@123")
+    stu_headers = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
     assert client.get(f"/api/v1/attempts/{priya_attempt.id}/session", headers=stu_headers).status_code == 404
     assert client.get(f"/api/v1/attempts/{priya_attempt.id}/result", headers=stu_headers).status_code == 403
     assert client.post(f"/api/v1/attempts/{priya_attempt.id}/answer", json={"question_id": 1, "selected_option": "A"}, headers=stu_headers).status_code == 404
@@ -133,7 +133,7 @@ def test_student_cannot_read_another_students_attempt_or_answers(client, seeded_
         ("post", "/api/v1/auth/register", {"full_name": "X", "email": "bad-email", "password": "Strong@123"}),
         ("post", "/api/v1/auth/register", {"full_name": "Valid Name", "email": "v@x.com", "password": "Ab@1"}),
         ("post", "/api/v1/auth/register", {"full_name": "A", "email": "v@x.com", "password": "Strong@123"}),
-        ("post", "/api/v1/auth/login", {"email": "student@scholarpulse.edu"}),
+        ("post", "/api/v1/auth/login", {"email": "2311cs040001@scholarpulse.edu"}),
         ("post", "/api/v1/auth/login", {"email": "not-an-email", "password": "x"}),
     ],
 )
@@ -148,7 +148,7 @@ def test_auth_input_validation_returns_422(client, method, path, body):
 def test_malformed_json_returns_clean_422(client):
     res = client.post(
         "/api/v1/auth/login",
-        content=b'{"email": "student@scholarpulse.edu", "password": ',
+        content=b'{"email": "2311cs040001@scholarpulse.edu", "password": ',
         headers={"Content-Type": "application/json"},
     )
     assert res.status_code == 422
@@ -157,8 +157,8 @@ def test_malformed_json_returns_clean_422(client):
 
 def test_course_material_and_assessment_validation(client, seeded_db):
     admin = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
-    instructor = login_headers(client, "instructor@scholarpulse.edu", "Instructor@123")
-    inst = seeded_db.query(User).filter_by(email="instructor@scholarpulse.edu").first()
+    instructor = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
+    inst = seeded_db.query(User).filter_by(email="rajesh.kulkarni@scholarpulse.edu").first()
     dbms = seeded_db.query(Course).filter_by(code="CS301").first()
 
     # Course constraints
@@ -222,8 +222,8 @@ def test_course_material_and_assessment_validation(client, seeded_db):
 
 def test_xss_payloads_are_sanitized_before_storage(client, seeded_db):
     admin = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
-    instructor = login_headers(client, "instructor@scholarpulse.edu", "Instructor@123")
-    inst = seeded_db.query(User).filter_by(email="instructor@scholarpulse.edu").first()
+    instructor = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
+    inst = seeded_db.query(User).filter_by(email="rajesh.kulkarni@scholarpulse.edu").first()
     dbms = seeded_db.query(Course).filter_by(code="CS301").first()
 
     res = client.post(

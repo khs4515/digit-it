@@ -19,7 +19,7 @@ def test_captcha_endpoint_returns_single_use_svg(client):
 
 
 def test_login_blocks_missing_wrong_and_reused_captcha(client, seeded_db):
-    base = {"email": "student@scholarpulse.edu", "password": "Student@123"}
+    base = {"email": "2311cs040001@scholarpulse.edu", "password": "Student@123"}
 
     res = client.post("/api/v1/auth/login", json=base)
     assert res.status_code == 400
@@ -42,7 +42,7 @@ def test_login_blocks_missing_wrong_and_reused_captcha(client, seeded_db):
 def test_login_success_contains_secure_token_claims(client, seeded_db):
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 200
     body = res.json()
@@ -65,14 +65,14 @@ def test_login_success_contains_secure_token_claims(client, seeded_db):
 
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"})
     assert me.status_code == 200
-    assert me.json()["email"] == "student@scholarpulse.edu"
+    assert me.json()["email"] == "2311cs040001@scholarpulse.edu"
     assert me.json()["is_locked"] is False
 
 
 def test_invalid_credentials_return_generic_401(client, seeded_db):
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "WrongPass@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "WrongPass@123"),
     )
     assert res.status_code == 401
     assert res.json()["detail"] == "Invalid email or password"
@@ -89,13 +89,13 @@ def test_account_lockout_then_admin_unlock(client, seeded_db):
     for attempt in range(1, settings.MAX_FAILED_LOGIN_ATTEMPTS):
         res = client.post(
             "/api/v1/auth/login",
-            json=login_payload(client, "student@scholarpulse.edu", "WrongPass@123"),
+            json=login_payload(client, "2311cs040001@scholarpulse.edu", "WrongPass@123"),
         )
         assert res.status_code == 401, f"attempt {attempt}"
 
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "WrongPass@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "WrongPass@123"),
     )
     assert res.status_code == 423
     assert "locked" in res.json()["detail"].lower()
@@ -104,11 +104,11 @@ def test_account_lockout_then_admin_unlock(client, seeded_db):
     # Correct password is still blocked while the account is locked
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 423
 
-    student = seeded_db.query(User).filter_by(email="student@scholarpulse.edu").first()
+    student = seeded_db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
     seeded_db.refresh(student)
     assert student.is_locked is True
     assert student.failed_login_attempts == settings.MAX_FAILED_LOGIN_ATTEMPTS
@@ -125,7 +125,7 @@ def test_account_lockout_then_admin_unlock(client, seeded_db):
 
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 200
     seeded_db.refresh(student)
@@ -141,9 +141,9 @@ def test_lockout_expires_automatically(client, db):
     for _ in range(settings.MAX_FAILED_LOGIN_ATTEMPTS):
         client.post(
             "/api/v1/auth/login",
-            json=login_payload(client, "student@scholarpulse.edu", "WrongPass@123"),
+            json=login_payload(client, "2311cs040001@scholarpulse.edu", "WrongPass@123"),
         )
-    student = db.query(User).filter_by(email="student@scholarpulse.edu").first()
+    student = db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
     db.refresh(student)
     assert student.locked_until is not None
 
@@ -152,7 +152,7 @@ def test_lockout_expires_automatically(client, db):
 
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 200
     db.refresh(student)
@@ -165,9 +165,9 @@ def test_deactivated_user_cannot_login_and_token_is_rejected(client, db):
 
     seed_database(db)
     db.commit()
-    student_headers = login_headers(client, "student@scholarpulse.edu", "Student@123")
+    student_headers = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
     admin_headers = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
-    student = db.query(User).filter_by(email="student@scholarpulse.edu").first()
+    student = db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
 
     res = client.put(f"/api/v1/admin/users/{student.id}", json={"is_active": False}, headers=admin_headers)
     assert res.status_code == 200
@@ -176,7 +176,7 @@ def test_deactivated_user_cannot_login_and_token_is_rejected(client, db):
     assert res.status_code == 401
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 403
 
@@ -184,10 +184,10 @@ def test_deactivated_user_cannot_login_and_token_is_rejected(client, db):
 def test_register_enforces_captcha_password_policy_and_role(client):
     payload = {
         "full_name": "New Student",
-        "email": "new.student@scholarpulse.edu",
+        "email": "new.2311cs040001@scholarpulse.edu",
         "password": "Strong@123",
         "department": "Computer Science",
-        "roll_number": "CS-2026-099",
+        "roll_number": "2311cs040099",
         "role": "admin",  # must be ignored; self-registration is always student
     }
     res = client.post("/api/v1/auth/register", json=payload)
@@ -202,7 +202,7 @@ def test_register_enforces_captcha_password_policy_and_role(client):
     assert res.status_code == 201
     body = res.json()
     assert body["user"]["role"] == "student"
-    assert body["user"]["email"] == "new.student@scholarpulse.edu"
+    assert body["user"]["email"] == "new.2311cs040001@scholarpulse.edu"
     assert body["access_token"]
 
     dup = dict(payload, **captcha_payload(client))
@@ -220,8 +220,8 @@ def test_password_reset_revokes_existing_tokens(client, db):
 
     seed_database(db)
     db.commit()
-    student = db.query(User).filter_by(email="student@scholarpulse.edu").first()
-    old_headers = login_headers(client, "student@scholarpulse.edu", "Student@123")
+    student = db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
+    old_headers = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
     admin_headers = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
 
     res = client.put(
@@ -237,19 +237,19 @@ def test_password_reset_revokes_existing_tokens(client, db):
 
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 401
-    new_headers = login_headers(client, "student@scholarpulse.edu", "NewStrong@123")
+    new_headers = login_headers(client, "2311cs040001@scholarpulse.edu", "NewStrong@123")
     assert client.get("/api/v1/auth/me", headers=new_headers).status_code == 200
 
 
 def test_tampered_expired_and_wrong_claim_tokens_are_rejected(client, seeded_db):
     token = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "student@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
     ).json()["access_token"]
-    student = seeded_db.query(User).filter_by(email="student@scholarpulse.edu").first()
+    student = seeded_db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
 
     assert client.get("/api/v1/auth/me").status_code == 401
     assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer not.a.jwt"}).status_code == 401

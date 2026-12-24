@@ -8,9 +8,9 @@ from conftest import login_headers
 
 def test_all_seven_business_rules_over_http(client, seeded_db):
     admin = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
-    inst1 = login_headers(client, "instructor@scholarpulse.edu", "Instructor@123")
-    student = login_headers(client, "student@scholarpulse.edu", "Student@123")
-    priya = login_headers(client, "priya.patel@scholarpulse.edu", "Student@123")
+    inst1 = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
+    student = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
+    priya = login_headers(client, "2311cs040002@scholarpulse.edu", "Student@123")
 
     # ----- Rule 1: Enrollment-only course access -----
     res = client.get("/api/v1/courses", headers=student)
@@ -156,7 +156,7 @@ def test_all_seven_business_rules_over_http(client, seeded_db):
     assert overview["total_courses"] == 4
 
     # CSV export needs CSV formula neutralization
-    student_user = seeded_db.query(User).filter_by(email="student@scholarpulse.edu").first()
+    student_user = seeded_db.query(User).filter_by(email="2311cs040001@scholarpulse.edu").first()
     res = client.put(
         f"/api/v1/admin/users/{student_user.id}",
         json={"full_name": "=HYPERLINK(\"http://evil.example\")"},

@@ -311,7 +311,7 @@ export default function AdminUsers() {
                 className="input-field"
                 value={form.roll_number}
                 onChange={(e) => setForm({ ...form, roll_number: e.target.value })}
-                placeholder="CS-2026-010"
+                placeholder="2311cs040010"
               />
             </div>
           </div>
