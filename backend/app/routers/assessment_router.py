@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from app.ai_service import generate_mcq_questions
+from app.ai_service import generate_mcq_questions, get_subject_topics
 from app.analytics_service import sync_student_recommendations
 from app.auth import get_current_user, require_roles, verify_course_access
 from app.database import get_db
@@ -168,6 +168,26 @@ def create_assessment(
     db.refresh(a)
     logger.info("Assessment created assessment_id=%s course_id=%s by_user_id=%s", a.id, a.course_id, current_user.id)
     return _serialize_assessment(db, a, current_user)
+
+
+@router.get("/ai-topics")
+def list_ai_topics(
+    course_id: int = Query(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["admin", "instructor"])),
+):
+    """Subject-wise topic focus options for the AI Question Studio."""
+    course = verify_course_access(db, current_user, course_id)
+    topics: List[str] = list(get_subject_topics(course.title, course.code))
+
+    for (topic,) in db.query(LearningMaterial.topic).filter(LearningMaterial.course_id == course.id).distinct().all():
+        if topic and topic not in topics:
+            topics.append(topic)
+    for (topic,) in db.query(Question.topic).filter(Question.course_id == course.id).distinct().all():
+        if topic and topic not in topics:
+            topics.append(topic)
+
+    return {"course_id": course.id, "subject": course.title, "topics": topics}
 
 
 @router.get("/{assessment_id}", response_model=AssessmentOut)
@@ -423,21 +443,9 @@ async def generate_ai_questions_endpoint(
 
     material_text = payload.custom_context or ""
     topic = (payload.topic or "").strip()
-    if payload.material_id:
-        material = (
-            db.query(LearningMaterial)
-            .filter(LearningMaterial.id == payload.material_id, LearningMaterial.course_id == course.id)
-            .first()
-        )
-        if not material:
-            raise HTTPException(status_code=404, detail="Selected learning material not found in this course")
-        if material.content_text:
-            material_text = f"{material.content_text}\n{material_text}".strip()
-        if not topic:
-            topic = material.topic
-
     if not topic:
-        topic = course.title
+        subject_topics = get_subject_topics(course.title, course.code)
+        topic = subject_topics[0] if subject_topics else course.title
 
     drafts, source_label = await generate_mcq_questions(
         topic=topic,
@@ -453,7 +461,7 @@ async def generate_ai_questions_endpoint(
         q = Question(
             assessment_id=a.id,
             course_id=course.id,
-            material_id=payload.material_id,
+            material_id=None,
             topic=topic,
             difficulty=d["difficulty"],
             question_text=d["question_text"],

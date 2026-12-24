@@ -56,7 +56,7 @@ export default function InstructorReports() {
     <div>
       <PageHeader
         title="Performance Reports"
-        subtitle="Filter actual student submission records across courses and export CSV reports."
+        subtitle="Filter submissions and export CSV reports."
         actions={
           <button onClick={handleExport} className="btn-primary">
             <Download className="h-4 w-4" /> Export CSV

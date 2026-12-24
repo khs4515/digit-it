@@ -150,7 +150,7 @@ export default function AssessmentBuilder() {
     <div>
       <PageHeader
         title="Assessments"
-        subtitle="Configure timed MCQ exams, passing marks, AI approval publishing gates, and result visibility."
+        subtitle="Create timed MCQ exams and control publishing."
         actions={
           <button onClick={openCreate} className="btn-primary">
             <Plus className="h-4 w-4" /> New Assessment

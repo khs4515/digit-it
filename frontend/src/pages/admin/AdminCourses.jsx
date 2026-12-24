@@ -146,7 +146,7 @@ export default function AdminCourses() {
     <div>
       <PageHeader
         title="Courses & Enrollments"
-        subtitle="Assign instructors and control which students have access to each course."
+        subtitle="Assign instructors and manage student access."
         actions={
           <button onClick={openCreate} className="btn-primary">
             <Plus className="h-4 w-4" /> New Course
@@ -267,7 +267,7 @@ export default function AdminCourses() {
         open={enrollModal}
         onClose={() => setEnrollModal(false)}
         title={`Enrollments — ${activeCourse?.code || ''}`}
-        subtitle="Only enrolled students can access this course's materials and assessments."
+        subtitle="Only enrolled students can see this course."
       >
         <div className="flex gap-2 mb-5">
           <select

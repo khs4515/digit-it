@@ -114,19 +114,17 @@ export default function LoginPage() {
             AI-Assisted Academic Platform
           </div>
           <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight">
-            Turn every assessment into clearer learning outcomes.
+            Clear learning outcomes for every assessment.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
-            Manage courses and materials, generate AI-drafted MCQ assessments with mandatory
-            instructor review, deliver server-timed exams, and automatically guide students who
-            score below 50% in any topic.
+            Courses, AI quizzes, timed exams, and study plans in one place.
           </p>
 
           <div className="mt-8 space-y-3.5">
             {[
-              { icon: ShieldCheck, text: 'Strict RBAC, enrollment isolation & hidden answers until release' },
-              { icon: CheckCircle2, text: 'Persistent exam timers surviving refresh + duplicate submit guard' },
-              { icon: BarChart3, text: 'Live MySQL-backed topic analytics & personalized study plans' },
+              { icon: ShieldCheck, text: 'Safe access for every role' },
+              { icon: CheckCircle2, text: 'Timed exams that survive page refresh' },
+              { icon: BarChart3, text: 'Topic analytics and study plans' },
             ].map((item) => (
               <div key={item.text} className="flex items-start gap-3 text-sm text-slate-200">
                 <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -136,9 +134,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-slate-400">
-          Built with React · Python FastAPI · MySQL 8.0 · Gemini AI + Built-in NLP Engine
-        </p>
       </div>
 
       {/* Right Auth Form */}
@@ -178,8 +173,8 @@ export default function LoginPage() {
             </h2>
             <p className="mt-1 text-xs text-slate-500">
               {mode === 'login'
-                ? 'Sign in with your account or pick a demo role below.'
-                : 'Self-registration creates a Student profile. Contact Admin for instructor access.'}
+                ? 'Sign in or pick a demo account below.'
+                : 'Sign up as a student. Ask Admin for instructor access.'}
             </p>
 
             {error && (
@@ -249,7 +244,7 @@ export default function LoginPage() {
                 />
                 {mode === 'register' && (
                   <p className="mt-1 text-[11px] text-slate-500">
-                    At least 8 characters, including uppercase, lowercase, a number, and a symbol.
+                    8+ characters with upper, lower, number, and symbol.
                   </p>
                 )}
               </div>
@@ -291,7 +286,7 @@ export default function LoginPage() {
                     aria-label="CAPTCHA answer"
                   />
                   <p className="mt-1 text-[11px] text-slate-500">
-                    Solve the math question in the image. Each CAPTCHA works only once.
+                    Solve the math question. Each CAPTCHA works once.
                   </p>
                 </div>
               )}

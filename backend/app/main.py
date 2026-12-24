@@ -68,10 +68,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="ScholarPulse API",
-    description=(
-        "Student Learning and Performance Analytics Platform — REST API built with "
-        "FastAPI, SQLAlchemy (MySQL 8.0+), JWT RBAC, CAPTCHA, account lockout, and AI-powered question generation."
-    ),
+    description="REST API for ScholarPulse.",
     version=settings.API_VERSION,
     lifespan=lifespan,
 )

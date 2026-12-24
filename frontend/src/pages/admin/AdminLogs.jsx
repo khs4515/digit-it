@@ -80,7 +80,7 @@ export default function AdminLogs() {
     <div>
       <PageHeader
         title="System Logs & Monitoring"
-        subtitle="Review INFO, WARNING, and ERROR events. Old log files are removed automatically after the retention window."
+        subtitle="Review app logs. Old files are removed automatically."
         actions={
           <>
             <button onClick={load} className="btn-secondary" disabled={loading}>
@@ -142,7 +142,7 @@ export default function AdminLogs() {
           <div className="p-6">
             <EmptyState
               title="No log entries found"
-              description="Try another level or search term. New events appear here as the application is used."
+              description="Try another filter or search term."
             />
           </div>
         ) : (

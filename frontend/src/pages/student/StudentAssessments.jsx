@@ -26,7 +26,7 @@ export default function StudentAssessments() {
     <div>
       <PageHeader
         title="My Assessments"
-        subtitle="Published assessments from your enrolled courses. Timers persist safely across refreshes."
+        subtitle="Published exams for your courses."
       />
 
       {error && <Alert variant="danger" className="mb-4">{error}</Alert>}

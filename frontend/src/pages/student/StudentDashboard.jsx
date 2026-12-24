@@ -38,7 +38,7 @@ export default function StudentDashboard() {
     <div>
       <PageHeader
         title={`Welcome back, ${firstName}`}
-        subtitle="Track your topic mastery, upcoming timed assessments, and personalized study recommendations."
+        subtitle="Track mastery, exams, and study plans."
         actions={
           <>
             <Link to="/student/recommendations" className="btn-secondary">

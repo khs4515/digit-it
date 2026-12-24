@@ -312,6 +312,40 @@ DOMAIN_QUESTION_BANK: Dict[str, List[Dict[str, str]]] = {
     ],
 }
 
+SUBJECT_TOPICS = [
+    (
+        ("database", "dbms", "sql", "relational"),
+        ["SQL", "Normalization", "Transactions", "Indexing", "ER Modeling", "ACID & Isolation"],
+    ),
+    (
+        ("web", "full-stack", "react", "frontend", "api", "javascript"),
+        ["React", "JavaScript", "FastAPI", "REST API", "Authentication", "CSS & UI"],
+    ),
+    (
+        ("data structures", "algorithm", "dsa"),
+        ["Algorithms", "Data Structures", "Arrays & Lists", "Stacks & Queues", "Trees", "Graphs", "Hashing", "Complexity Analysis"],
+    ),
+    (
+        ("machine learning", "data science", "deep learning", "artificial intelligence"),
+        ["Machine Learning", "Supervised Learning", "Evaluation Metrics", "Regularization", "Feature Engineering", "Overfitting"],
+    ),
+]
+
+DEFAULT_SUBJECT_TOPICS = ["Core Concepts", "Fundamentals", "Problem Solving", "Applications"]
+
+
+def get_subject_topics(course_title: str, course_code: str = "") -> List[str]:
+    """Return subject-wise topic focus options for a course."""
+    haystack = f"{course_title} {course_code}".lower()
+    topics: List[str] = []
+    for keywords, subject_topics in SUBJECT_TOPICS:
+        if any(k in haystack for k in keywords):
+            for topic in subject_topics:
+                if topic not in topics:
+                    topics.append(topic)
+    return topics or list(DEFAULT_SUBJECT_TOPICS)
+
+
 STOP_WORDS = {
     "the", "and", "for", "that", "this", "with", "from", "into", "are", "was", "were",
     "have", "has", "had", "not", "but", "can", "will", "would", "should", "could",

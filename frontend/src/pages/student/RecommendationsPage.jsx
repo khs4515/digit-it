@@ -26,7 +26,7 @@ export default function RecommendationsPage() {
     <div>
       <PageHeader
         title="Personalized Study Plan"
-        subtitle="Automatically generated from actual database scores whenever you score below 50% in a topic."
+        subtitle="Study plans for topics where you scored below 50%."
       />
 
       {error && <Alert variant="danger" className="mb-4">{error}</Alert>}
@@ -35,7 +35,7 @@ export default function RecommendationsPage() {
         <EmptyState
           icon={CheckCircle2}
           title="No active weak-topic alerts!"
-          description="You are scoring at or above 50% across every evaluated topic. Keep up the momentum!"
+          description="You scored 50% or more in every topic."
           action={<Link to="/student/assessments" className="btn-primary">Take Next Assessment</Link>}
         />
       ) : (

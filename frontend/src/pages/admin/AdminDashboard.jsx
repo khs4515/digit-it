@@ -27,7 +27,7 @@ export default function AdminDashboard() {
     <div>
       <PageHeader
         title="Platform Overview"
-        subtitle="Real-time operational metrics calculated directly from database records."
+        subtitle="Live platform metrics."
         actions={
           <>
             <Link to="/admin/users" className="btn-secondary">

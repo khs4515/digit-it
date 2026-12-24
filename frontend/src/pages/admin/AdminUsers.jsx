@@ -127,7 +127,7 @@ export default function AdminUsers() {
     <div>
       <PageHeader
         title="User Management"
-        subtitle="Create, filter, edit, or deactivate student, instructor, and admin accounts."
+        subtitle="Create, filter, edit, and manage accounts."
         actions={
           <button onClick={openCreate} className="btn-primary">
             <Plus className="h-4 w-4" /> Add User
@@ -258,7 +258,7 @@ export default function AdminUsers() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Edit User Account' : 'Create New User'}
-        subtitle="Manage credentials, roles, and academic metadata."
+        subtitle="Manage account details."
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

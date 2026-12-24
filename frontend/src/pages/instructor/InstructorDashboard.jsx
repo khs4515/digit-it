@@ -26,7 +26,7 @@ export default function InstructorDashboard() {
     <div>
       <PageHeader
         title="Instructor Dashboard"
-        subtitle="Monitor student mastery, review pending AI questions, and spot topics below 50%."
+        subtitle="Track mastery and review AI questions."
         actions={
           <>
             <Link to="/instructor/ai-studio" className="btn-accent">

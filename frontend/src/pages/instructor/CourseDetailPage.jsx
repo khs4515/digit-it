@@ -131,8 +131,8 @@ export default function CourseDetailPage() {
         title={isStaff ? 'My Courses & Learning Materials' : 'Enrolled Courses'}
         subtitle={
           isStaff
-            ? 'Upload lecture notes (PDF, TXT, MD, or text) to power AI question generation and student study plans.'
-            : 'Access notes and study resources exclusively from your enrolled courses.'
+            ? 'Upload notes and files for your courses.'
+            : 'Notes and resources for your courses.'
         }
         actions={
           isStaff && selectedId && (
@@ -215,7 +215,7 @@ export default function CourseDetailPage() {
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
                   className="input-field pl-9"
-                  placeholder="Search learning materials by title or topic..."
+                  placeholder="Search materials..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -311,7 +311,7 @@ export default function CourseDetailPage() {
         open={matModal}
         onClose={() => setMatModal(false)}
         title="Add Learning Material"
-        subtitle="Uploaded text and PDF contents can be used directly by the AI Question Studio."
+        subtitle="Add notes, files, or links."
       >
         <div className="mb-4 flex rounded-lg bg-slate-100 p-1">
           {[
@@ -357,7 +357,7 @@ export default function CourseDetailPage() {
                 required
                 value={matForm.content_text}
                 onChange={(e) => setMatForm({ ...matForm, content_text: e.target.value })}
-                placeholder="Paste key definitions, concepts, and explanations. The AI generator reads these directly to create questions!"
+                placeholder="Paste definitions, concepts, and explanations."
               />
             </div>
           )}

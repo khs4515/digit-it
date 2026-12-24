@@ -22,7 +22,7 @@ const STATUS_BADGE = {
 export default function AIStudioPage() {
   const [searchParams] = useSearchParams();
   const [assessments, setAssessments] = useState([]);
-  const [materials, setMaterials] = useState([]);
+  const [topics, setTopics] = useState([]);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState(
     searchParams.get('assessment') ? Number(searchParams.get('assessment')) : ''
   );
@@ -33,7 +33,6 @@ export default function AIStudioPage() {
     topic: '',
     difficulty: 'medium',
     count: 3,
-    material_id: '',
     marks_per_question: 2,
     custom_context: '',
   });
@@ -86,28 +85,40 @@ export default function AIStudioPage() {
 
   const activeAssessment = assessments.find((a) => a.id === Number(selectedAssessmentId));
 
-  const loadQuestionsAndMaterials = useCallback(async () => {
+  const loadQuestions = useCallback(async () => {
     if (!activeAssessment) return;
     try {
-      const [qs, mats] = await Promise.all([
-        api.get(`/assessments/${activeAssessment.id}/questions${statusFilter !== 'all' ? `?approval_status=${statusFilter}` : ''}`),
-        api.get(`/courses/${activeAssessment.course_id}/materials`),
-      ]);
-      setQuestions(qs);
-      setMaterials(mats);
-      setGenForm((prev) =>
-        prev.material_id && !mats.some((m) => m.id === Number(prev.material_id))
-          ? { ...prev, material_id: '' }
-          : prev
+      const qs = await api.get(
+        `/assessments/${activeAssessment.id}/questions${statusFilter !== 'all' ? `?approval_status=${statusFilter}` : ''}`
       );
+      setQuestions(qs);
     } catch (err) {
       setError(err.message);
     }
   }, [activeAssessment, statusFilter]);
 
   useEffect(() => {
-    loadQuestionsAndMaterials();
-  }, [loadQuestionsAndMaterials]);
+    loadQuestions();
+  }, [loadQuestions]);
+
+  useEffect(() => {
+    if (!activeAssessment) return;
+    let cancelled = false;
+    api
+      .get(`/assessments/ai-topics?course_id=${activeAssessment.course_id}`)
+      .then((data) => {
+        if (cancelled) return;
+        const list = data.topics || [];
+        setTopics(list);
+        setGenForm((prev) => (list.includes(prev.topic) ? prev : { ...prev, topic: list[0] || '' }));
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeAssessment]);
 
   async function handleGenerate(e) {
     e.preventDefault();
@@ -121,13 +132,12 @@ export default function AIStudioPage() {
         topic: genForm.topic || undefined,
         difficulty: genForm.difficulty,
         count: Number(genForm.count),
-        material_id: genForm.material_id ? Number(genForm.material_id) : undefined,
         marks_per_question: Number(genForm.marks_per_question),
         custom_context: genForm.custom_context || undefined,
       });
       setLastSource(res.source);
       setNotice(res.message);
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       const updated = await api.get('/assessments');
       setAssessments(updated);
     } catch (err) {
@@ -141,7 +151,7 @@ export default function AIStudioPage() {
     setError('');
     try {
       await api.patch(`/assessments/questions/${qId}/review`, { approval_status });
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
@@ -153,7 +163,7 @@ export default function AIStudioPage() {
     try {
       const res = await api.post(`/assessments/${activeAssessment.id}/approve-all-pending`);
       setNotice(res.message);
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
@@ -164,7 +174,7 @@ export default function AIStudioPage() {
     if (!window.confirm('Delete this question?')) return;
     try {
       await api.delete(`/assessments/questions/${qId}`);
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
@@ -209,7 +219,7 @@ export default function AIStudioPage() {
       });
       setEditQ(null);
       setNotice('Question updated.');
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
@@ -240,7 +250,7 @@ export default function AIStudioPage() {
         marks: 2,
       });
       setNotice('Manual question added and approved.');
-      await loadQuestionsAndMaterials();
+      await loadQuestions();
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
@@ -253,7 +263,7 @@ export default function AIStudioPage() {
     <div>
       <PageHeader
         title="AI Question Studio"
-        subtitle="Generate MCQs from topics, difficulty levels, or uploaded course materials. Every AI draft requires your approval before publishing."
+        subtitle="Generate AI questions for your selected assessment."
         actions={
           activeAssessment && (
             <>
@@ -287,7 +297,6 @@ export default function AIStudioPage() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Generate Draft MCQs</h2>
-                <p className="text-[11px] text-slate-500">Gemini API or Built-in NLP Engine</p>
               </div>
             </div>
 
@@ -308,29 +317,20 @@ export default function AIStudioPage() {
               </div>
 
               <div>
-                <label className="label-text">Ground in Course Material (Optional)</label>
+                <label className="label-text">Topic Focus</label>
                 <select
                   className="input-field"
-                  value={genForm.material_id}
-                  onChange={(e) => setGenForm({ ...genForm, material_id: e.target.value })}
+                  value={genForm.topic}
+                  onChange={(e) => setGenForm({ ...genForm, topic: e.target.value })}
+                  disabled={!topics.length}
                 >
-                  <option value="">Use topic / course knowledge</option>
-                  {materials.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.topic} — {m.title}
+                  {topics.length === 0 && <option value="">No topics for this subject</option>}
+                  {topics.map((topic) => (
+                    <option key={topic} value={topic}>
+                      {topic}
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <div>
-                <label className="label-text">Topic Focus</label>
-                <input
-                  className="input-field"
-                  placeholder="e.g. SQL, Normalization, React, Algorithms"
-                  value={genForm.topic}
-                  onChange={(e) => setGenForm({ ...genForm, topic: e.target.value })}
-                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -391,7 +391,7 @@ export default function AIStudioPage() {
           </div>
 
           <Alert variant="info" title="Approval Gate Active">
-            AI-generated questions always enter <strong>Pending</strong> status. Try clicking Publish Assessment with pending items to verify the backend guard.
+            AI questions start as <strong>Pending</strong>. Approve or reject them before publishing.
           </Alert>
         </div>
 
