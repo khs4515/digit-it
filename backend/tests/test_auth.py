@@ -187,7 +187,7 @@ def test_register_enforces_captcha_password_policy_and_role(client):
         "email": "new.cs01@scholarpulse.edu",
         "password": "Strong@123",
         "department": "Computer Science",
-        "roll_number": "2311cs040099",
+        "roll_number": "cs99",
         "role": "admin",  # must be ignored; self-registration is always student
     }
     res = client.post("/api/v1/auth/register", json=payload)
