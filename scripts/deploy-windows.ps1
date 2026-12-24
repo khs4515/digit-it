@@ -805,7 +805,7 @@ Write-Host "  API health   : http://localhost:$BackendPort/api/v1/health"
 Write-Host "  API docs     : http://localhost:$BackendPort/docs"
 Write-Host "  Demo Admin   : admin@scholarpulse.edu / Admin@123"
 Write-Host "  Demo Teacher : rajesh.kulkarni@scholarpulse.edu / Instructor@123"
-Write-Host "  Demo Student : 2311cs040001@scholarpulse.edu / Student@123"
+Write-Host "  Demo Student : cs01@scholarpulse.edu / Student@123"
 Write-Host "  Database     : $databaseSummary"
 Write-Host "  Reminder     : Change all demo passwords before real use." -ForegroundColor Yellow
 if ($mysqlInfo -and $mysqlInfo.RootPasswordFile -and (Test-Path $mysqlInfo.RootPasswordFile)) {

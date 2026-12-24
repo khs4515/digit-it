@@ -167,12 +167,12 @@ def test_login_rate_limit_middleware_returns_429(client, seeded_db, monkeypatch)
     for _ in range(2):
         res = client.post(
             "/api/v1/auth/login",
-            json=login_payload(client, "2311cs040001@scholarpulse.edu", "Wrong@123"),
+            json=login_payload(client, "cs01@scholarpulse.edu", "Wrong@123"),
         )
         assert res.status_code == 401
     res = client.post(
         "/api/v1/auth/login",
-        json=login_payload(client, "2311cs040001@scholarpulse.edu", "Student@123"),
+        json=login_payload(client, "cs01@scholarpulse.edu", "Student@123"),
     )
     assert res.status_code == 429
     assert int(res.headers["Retry-After"]) >= 1
@@ -258,7 +258,7 @@ def test_application_logs_auth_events_without_secrets(client, seeded_db):
 
 def test_admin_log_monitoring_endpoints_and_access_control(client, seeded_db):
     admin_headers = login_headers(client, "admin@scholarpulse.edu", "Admin@123")
-    student_headers = login_headers(client, "2311cs040001@scholarpulse.edu", "Student@123")
+    student_headers = login_headers(client, "cs01@scholarpulse.edu", "Student@123")
 
     assert client.get("/api/v1/admin/system/logs", headers=student_headers).status_code == 403
     assert client.get("/api/v1/admin/system/logs/stats", headers=student_headers).status_code == 403

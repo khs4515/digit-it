@@ -62,12 +62,12 @@ def seed_database(db: Session) -> bool:
     )
     # Instructor emails use the instructor name; student emails use the roll number.
     students_data = [
-        ("Aarav Sharma", "2311cs040001@scholarpulse.edu", "2311cs040001", "Computer Science"),
-        ("Priya Patel", "2311cs040002@scholarpulse.edu", "2311cs040002", "Computer Science"),
-        ("Rohan Verma", "2311cs040003@scholarpulse.edu", "2311cs040003", "Information Technology"),
-        ("Sneha Reddy", "2311cs040004@scholarpulse.edu", "2311cs040004", "Data Science"),
-        ("Karthik Iyer", "2311cs040005@scholarpulse.edu", "2311cs040005", "Computer Science"),
-        ("Nisha Kapoor", "2311cs040006@scholarpulse.edu", "2311cs040006", "Data Science"),
+        ("Aarav Sharma", "cs01@scholarpulse.edu", "cs01", "Computer Science"),
+        ("Priya Patel", "cs02@scholarpulse.edu", "cs02", "Computer Science"),
+        ("Rohan Verma", "it01@scholarpulse.edu", "it01", "Information Technology"),
+        ("Sneha Reddy", "ds01@scholarpulse.edu", "ds01", "Data Science"),
+        ("Karthik Iyer", "cs03@scholarpulse.edu", "cs03", "Computer Science"),
+        ("Nisha Kapoor", "ds02@scholarpulse.edu", "ds02", "Data Science"),
     ]
     students = [
         User(
@@ -520,7 +520,7 @@ def seed_database(db: Session) -> bool:
         att.passed = pct >= assessment.passing_percentage
         db.flush()
 
-    # Aarav (2311cs040001@scholarpulse.edu):
+    # Aarav (cs01@scholarpulse.edu):
     # - Strong in SQL (3/3 = 100%), WEAK in Normalization (1/3 = 33.3% -> <50% recommendation!)
     _record_attempt(a_dbms_mid, students[0], q_dbms_mid, [True, True, True, True, False, False], days_ago=6)
     # - React strong (2/2 = 100%), Authentication weak (0/2 = 0% -> <50% recommendation!)

@@ -237,7 +237,7 @@ export default function LoginPage() {
                         className="input-field"
                         value={rollNumber}
                         onChange={(e) => setRollNumber(e.target.value)}
-                        placeholder="2311cs040014"
+                        placeholder="cs05"
                       />
                     </div>
                     <div>
