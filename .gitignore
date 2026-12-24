@@ -42,3 +42,5 @@ backend/.env.bak-*
 
 # Local-only documentation
 docs/
+README.md
+INSTALLATION.md
