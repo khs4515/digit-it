@@ -333,6 +333,15 @@ SUBJECT_TOPICS = [
 
 DEFAULT_SUBJECT_TOPICS = ["Core Concepts", "Fundamentals", "Problem Solving", "Applications"]
 
+GENERIC_TOPIC_WORDS = {
+    "assessment", "quiz", "test", "exam", "midterm", "final", "review",
+    "draft", "core", "concepts", "concept", "introduction", "intro",
+    "fundamentals", "basics", "check", "module", "unit", "part",
+    "paper", "questions", "question", "practice", "assignment", "project",
+    "lab", "pending", "instructor", "approval", "generated", "students",
+    "student", "take", "course", "secure", "hooks", "keys", "flows",
+}
+
 
 def get_subject_topics(course_title: str, course_code: str = "") -> List[str]:
     """Return subject-wise topic focus options for a course."""
@@ -344,6 +353,61 @@ def get_subject_topics(course_title: str, course_code: str = "") -> List[str]:
                 if topic not in topics:
                     topics.append(topic)
     return topics or list(DEFAULT_SUBJECT_TOPICS)
+
+
+def _topic_words(text: str) -> List[str]:
+    return [
+        w for w in re.findall(r"[a-z0-9]+", (text or "").lower())
+        if len(w) >= 2 and w not in GENERIC_TOPIC_WORDS and not w.isdigit()
+    ]
+
+
+def get_assessment_topics(
+    assessment_title: str,
+    assessment_description: Optional[str],
+    subject_topics: List[str],
+    existing_topics: Optional[List[str]] = None,
+) -> List[str]:
+    """Return topic focus options for one target assessment.
+
+    Topics are based on the assessment title/description and on topics already
+    present in this assessment. Subject topics are used as a fallback.
+    """
+    blob = f" {assessment_title or ''} {assessment_description or ''} ".lower()
+    text_words = _topic_words(f"{assessment_title or ''} {assessment_description or ''}")
+
+    def _matches(topic: str) -> bool:
+        for word in _topic_words(topic):
+            if len(word) < 3:
+                continue
+            if re.search(rf"\b{re.escape(word)}s?\b", blob):
+                return True
+            # The assessment can give the stem, e.g. "hash tables" -> "Hashing".
+            if len(word) >= 5 and any(len(tw) >= 4 and word.startswith(tw) for tw in text_words):
+                return True
+        return False
+
+    topics: List[str] = []
+
+    def _add(topic: str) -> None:
+        clean = (topic or "").strip()
+        if clean and clean not in topics:
+            topics.append(clean)
+
+    for topic in existing_topics or []:
+        _add(topic)
+
+    matched = [t for t in subject_topics if _matches(t)]
+    if matched:
+        for topic in matched:
+            _add(topic)
+    else:
+        for topic in subject_topics:
+            _add(topic)
+
+    if not topics:
+        topics = list(DEFAULT_SUBJECT_TOPICS)
+    return topics
 
 
 STOP_WORDS = {

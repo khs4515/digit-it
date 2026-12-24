@@ -102,15 +102,20 @@ export default function AIStudioPage() {
   }, [loadQuestions]);
 
   useEffect(() => {
-    if (!activeAssessment) return;
+    if (!activeAssessment) {
+      setTopics([]);
+      return;
+    }
     let cancelled = false;
+    setTopics([]);
     api
-      .get(`/assessments/ai-topics?course_id=${activeAssessment.course_id}`)
+      .get(`/assessments/ai-topics?assessment_id=${activeAssessment.id}`)
       .then((data) => {
         if (cancelled) return;
         const list = data.topics || [];
         setTopics(list);
-        setGenForm((prev) => (list.includes(prev.topic) ? prev : { ...prev, topic: list[0] || '' }));
+        // Each target assessment has its own topic focus list; reset to its first topic.
+        setGenForm((prev) => ({ ...prev, topic: list[0] || '' }));
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -260,7 +265,7 @@ export default function AIStudioPage() {
   if (loading) return <Spinner label="Loading AI Question Studio..." />;
 
   return (
-    <div>
+    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden lg:h-[calc(100vh-4rem)]">
       <PageHeader
         title="AI Question Studio"
         subtitle="Generate AI questions for your selected assessment."
@@ -280,18 +285,18 @@ export default function AIStudioPage() {
         }
       />
 
-      {error && <Alert variant="danger" className="mb-4">{error}</Alert>}
+      {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
       {notice && (
-        <Alert variant="success" title={lastSource ? `Source: ${lastSource}` : undefined} className="mb-4">
+        <Alert variant="success" title={lastSource ? `Source: ${lastSource}` : undefined} className="mb-3">
           {notice}
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Left: Generator Form */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="card p-5">
-            <div className="flex items-center gap-2 mb-4">
+        <div className="min-h-0 space-y-3 lg:col-span-4 lg:overflow-y-auto lg:pr-1">
+          <div className="card p-4">
+            <div className="flex items-center gap-2 mb-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                 <Sparkles className="h-4 w-4" />
               </div>
@@ -300,7 +305,7 @@ export default function AIStudioPage() {
               </div>
             </div>
 
-            <form onSubmit={handleGenerate} className="space-y-3.5">
+            <form onSubmit={handleGenerate} className="space-y-2.5">
               <div>
                 <label className="label-text">Target Assessment</label>
                 <select
@@ -324,7 +329,7 @@ export default function AIStudioPage() {
                   onChange={(e) => setGenForm({ ...genForm, topic: e.target.value })}
                   disabled={!topics.length}
                 >
-                  {topics.length === 0 && <option value="">No topics for this subject</option>}
+                  {topics.length === 0 && <option value="">No topics for this assessment</option>}
                   {topics.map((topic) => (
                     <option key={topic} value={topic}>
                       {topic}
@@ -333,7 +338,7 @@ export default function AIStudioPage() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="label-text">Difficulty</label>
                   <select
@@ -375,7 +380,7 @@ export default function AIStudioPage() {
               <div>
                 <label className="label-text">Extra Context / Snippet (Optional)</label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   className="input-field"
                   placeholder="Paste extra lecture notes or focus hints..."
                   value={genForm.custom_context}
@@ -387,18 +392,17 @@ export default function AIStudioPage() {
                 <Sparkles className="h-4 w-4" />
                 {generating ? 'Generating questions...' : 'Generate AI Questions'}
               </button>
+              <p className="text-[11px] leading-snug text-slate-500">
+                AI questions start as <strong>Pending</strong>. Approve or reject them before publishing.
+              </p>
             </form>
           </div>
-
-          <Alert variant="info" title="Approval Gate Active">
-            AI questions start as <strong>Pending</strong>. Approve or reject them before publishing.
-          </Alert>
         </div>
 
         {/* Right: Review Queue */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="min-h-0 space-y-3 lg:col-span-8 lg:flex lg:flex-col">
           {activeAssessment && (
-            <div className="card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="card p-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <Badge variant="navy">{activeAssessment.course_code}</Badge>
                 <span className="font-bold text-slate-900">{activeAssessment.title}</span>
@@ -419,7 +423,7 @@ export default function AIStudioPage() {
           )}
 
           {/* Filter Pills */}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 shrink-0">
             {['all', 'pending', 'approved', 'rejected'].map((st) => (
               <button
                 key={st}
@@ -439,7 +443,7 @@ export default function AIStudioPage() {
               description="Generate AI questions on the left or switch the approval status filter."
             />
           ) : (
-            <div className="space-y-3">
+            <div className="min-h-0 flex-1 space-y-3 lg:overflow-y-auto lg:pr-1">
               {questions.map((q) => (
                 <div key={q.id} className="card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">

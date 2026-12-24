@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from app.ai_service import generate_mcq_questions, get_subject_topics
+from app.ai_service import generate_mcq_questions, get_assessment_topics, get_subject_topics
 from app.analytics_service import sync_student_recommendations
 from app.auth import get_current_user, require_roles, verify_course_access
 from app.database import get_db
@@ -172,11 +172,45 @@ def create_assessment(
 
 @router.get("/ai-topics")
 def list_ai_topics(
-    course_id: int = Query(...),
+    assessment_id: Optional[int] = Query(None),
+    course_id: Optional[int] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(["admin", "instructor"])),
 ):
-    """Subject-wise topic focus options for the AI Question Studio."""
+    """Topic focus options for the AI Question Studio.
+
+    When assessment_id is given, topics are built from that target assessment
+    (its title, description and existing questions). Otherwise they are built
+    from the course subject.
+    """
+    if assessment_id is not None:
+        a = db.query(Assessment).filter(Assessment.id == assessment_id).first()
+        if not a:
+            raise HTTPException(status_code=404, detail="Assessment not found")
+        course = verify_course_access(db, current_user, a.course_id)
+        existing_topics = [
+            topic
+            for (topic,) in db.query(Question.topic)
+            .filter(Question.assessment_id == a.id)
+            .distinct()
+            .all()
+        ]
+        topics = get_assessment_topics(
+            a.title,
+            a.description,
+            list(get_subject_topics(course.title, course.code)),
+            existing_topics,
+        )
+        return {
+            "assessment_id": a.id,
+            "assessment": a.title,
+            "course_id": course.id,
+            "subject": course.title,
+            "topics": topics,
+        }
+
+    if course_id is None:
+        raise HTTPException(status_code=422, detail="assessment_id or course_id is required")
     course = verify_course_access(db, current_user, course_id)
     topics: List[str] = list(get_subject_topics(course.title, course.code))
 
@@ -444,8 +478,20 @@ async def generate_ai_questions_endpoint(
     material_text = payload.custom_context or ""
     topic = (payload.topic or "").strip()
     if not topic:
-        subject_topics = get_subject_topics(course.title, course.code)
-        topic = subject_topics[0] if subject_topics else course.title
+        existing_topics = [
+            t
+            for (t,) in db.query(Question.topic)
+            .filter(Question.assessment_id == a.id)
+            .distinct()
+            .all()
+        ]
+        assessment_topics = get_assessment_topics(
+            a.title,
+            a.description,
+            list(get_subject_topics(course.title, course.code)),
+            existing_topics,
+        )
+        topic = assessment_topics[0] if assessment_topics else course.title
 
     drafts, source_label = await generate_mcq_questions(
         topic=topic,

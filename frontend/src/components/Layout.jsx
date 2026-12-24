@@ -140,7 +140,7 @@ export default function Layout({ children }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F6F7F9]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F7F9]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         {SidebarContent}
@@ -176,7 +176,7 @@ export default function Layout({ children }) {
           </span>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
