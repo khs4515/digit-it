@@ -15,7 +15,7 @@ from app.database import Base, SessionLocal, engine
 from app.logging_config import logger, purge_old_logs
 from app.routers import admin_router, analytics_router, assessment_router, attempt_router, auth_router, course_router
 from app.security import rate_limiter
-from app.seed import seed_database
+from app.seed import normalize_instructor_names, seed_database
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
@@ -41,17 +41,20 @@ async def _daily_log_purge():
 async def lifespan(_app: FastAPI):
     # Ensure schema tables exist on startup (MySQL or SQLite dev preview)
     Base.metadata.create_all(bind=engine)
-    if settings.AUTO_SEED:
-        db = SessionLocal()
-        try:
+    db = SessionLocal()
+    try:
+        if settings.AUTO_SEED:
             seeded = seed_database(db)
             if seeded:
                 logger.info("Seeded demonstration data for an empty database")
-        except Exception:
-            logger.exception("Database seeding failed")
-            raise
-        finally:
-            db.close()
+        changed = normalize_instructor_names(db)
+        if changed:
+            logger.info("Normalized %s instructor name(s)", changed)
+    except Exception:
+        logger.exception("Database seeding failed")
+        raise
+    finally:
+        db.close()
     logger.info(
         "ScholarPulse API started app=%s api_version=%s database=%s",
         settings.APP_NAME,

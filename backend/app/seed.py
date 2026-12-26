@@ -47,14 +47,14 @@ def seed_database(db: Session) -> bool:
         department="Admin",
     )
     inst1 = User(
-        full_name="Dr. Rajesh Kulkarni",
+        full_name="Rajesh Kulkarni",
         email="rajesh.kulkarni@scholarpulse.edu",
         password_hash=hash_password("Instructor@123"),
         role="instructor",
         department="Computer Science",
     )
     inst2 = User(
-        full_name="Prof. Meera Nair",
+        full_name="Meera Nair",
         email="meera.nair@scholarpulse.edu",
         password_hash=hash_password("Instructor@123"),
         role="instructor",
@@ -699,3 +699,18 @@ def seed_database(db: Session) -> bool:
 
     db.commit()
     return True
+
+
+def normalize_instructor_names(db: Session) -> int:
+    """Remove 'Dr.' and 'Prof.' title tags from instructor names in old databases."""
+    changed = 0
+    for user in db.query(User).filter(User.role == "instructor").all():
+        name = user.full_name or ""
+        for prefix in ("Dr. ", "Prof. "):
+            if name.startswith(prefix):
+                user.full_name = name[len(prefix):].strip()
+                changed += 1
+                break
+    if changed:
+        db.commit()
+    return changed
