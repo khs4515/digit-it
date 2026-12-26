@@ -2,12 +2,6 @@
 
 Student learning and performance analytics platform.
 
-## Candidate Information
-
-- Full Name: Kethinedi Hemanth Sathyanarayana
-- Roll Number: 2311cs040086
-- Deployed Application: [Live application URL]
-- Demo Video: [Video URL, maximum 15 minutes]
 
 ## 1. Project Summary
 
