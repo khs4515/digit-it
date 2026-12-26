@@ -43,8 +43,8 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  async function login(email, password, captcha = {}) {
-    const data = await api.post('/auth/login', { email, password, ...captcha });
+  async function login(email, password, captcha = {}, role = '') {
+    const data = await api.post('/auth/login', { email, password, role, ...captcha });
     setToken(data.access_token);
     setUser(data.user);
     localStorage.setItem('sp_user', JSON.stringify(data.user));

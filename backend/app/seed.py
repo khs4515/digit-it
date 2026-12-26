@@ -1,10 +1,10 @@
 """Rich, realistic fictional demonstration data for immediate evaluation.
 
 Creates:
-- 1 Admin, 2 Instructors, 6 Students (with easy documented test credentials)
-- 4 Courses with realistic enrollments
-- 10 Learning Materials with real searchable text content for AI generation
-- 6 Assessments (published+released, published+hidden, draft with pending AI questions!)
+- 1 Admin, 3 Instructors, 6 Students (with easy documented test credentials)
+- 7 department-specific Courses with realistic enrollments
+- 11 Learning Materials with real searchable text content for AI generation
+- 7 Assessments (published+released, published+hidden, draft with pending AI questions!)
 - Real graded attempts across multiple topics so dashboards, charts, and <50%
   personalized recommendations populate immediately from actual DB records.
 """
@@ -60,6 +60,13 @@ def seed_database(db: Session) -> bool:
         role="instructor",
         department="Data Science",
     )
+    inst3 = User(
+        full_name="Anirudh",
+        email="anirudh@scholarpulse.edu",
+        password_hash=hash_password("Instructor@123"),
+        role="instructor",
+        department="Information Technology",
+    )
     # Staff emails use the @scholarpulse.edu domain. Students use normal
     # personal email addresses, like any other public application.
     students_data = [
@@ -82,7 +89,7 @@ def seed_database(db: Session) -> bool:
         for name, email, roll, dept in students_data
     ]
 
-    db.add_all([admin, inst1, inst2, *students])
+    db.add_all([admin, inst1, inst2, inst3, *students])
     db.flush()
 
     # 2. Courses
@@ -108,7 +115,7 @@ def seed_database(db: Session) -> bool:
         description="Problem-solving foundations covering trees, graphs, hashing, heaps, and complexity analysis.",
         category="Core CS",
         semester="Fall 2026",
-        instructor_id=inst2.id,
+        instructor_id=inst1.id,
     )
     c_ml = Course(
         code="DS402",
@@ -118,22 +125,42 @@ def seed_database(db: Session) -> bool:
         semester="Fall 2026",
         instructor_id=inst2.id,
     )
-    db.add_all([c_dbms, c_web, c_dsa, c_ml])
+    c_ds_viz = Course(
+        code="DS401",
+        title="Data Visualization & Dashboards",
+        description="Chart selection, visual encoding, dashboard design, and telling clear stories with data.",
+        category="Data Science",
+        semester="Fall 2026",
+        instructor_id=inst2.id,
+    )
+    c_net = Course(
+        code="IT301",
+        title="Computer Networks",
+        description="OSI and TCP/IP layers, transport protocols, DNS, IPv4 addressing, and subnetting.",
+        category="Core IT",
+        semester="Fall 2026",
+        instructor_id=inst3.id,
+    )
+    c_cyber = Course(
+        code="IT302",
+        title="Cyber Security Fundamentals",
+        description="CIA triad, secure web application controls, common attacks, and defensive practices.",
+        category="IT Security",
+        semester="Fall 2026",
+        instructor_id=inst3.id,
+    )
+    db.add_all([c_dbms, c_web, c_dsa, c_ml, c_ds_viz, c_net, c_cyber])
     db.flush()
 
-    # 3. Enrollments (Aarav is in DBMS, Web, DSA — NOT ML, so enrollment restriction is immediately testable!)
+    # 3. Enrollments: each student takes only the subjects of their own department.
+    # CS: Aarav, Priya, Karthik | IT: Rohan | DS: Sneha, Nisha
+    cs_students = [students[0], students[1], students[4]]
+    ds_students = [students[3], students[5]]
+    it_students = [students[2]]
     enroll_pairs = [
-        # DBMS: all 6
-        *[(c_dbms.id, s.id) for s in students],
-        # Web: Aarav, Priya, Rohan, Karthik
-        (c_web.id, students[0].id), (c_web.id, students[1].id),
-        (c_web.id, students[2].id), (c_web.id, students[4].id),
-        # DSA: Aarav, Priya, Sneha, Nisha
-        (c_dsa.id, students[0].id), (c_dsa.id, students[1].id),
-        (c_dsa.id, students[3].id), (c_dsa.id, students[5].id),
-        # ML: Priya, Sneha, Karthik, Nisha (Aarav intentionally NOT enrolled)
-        (c_ml.id, students[1].id), (c_ml.id, students[3].id),
-        (c_ml.id, students[4].id), (c_ml.id, students[5].id),
+        *[(course.id, s.id) for course in (c_dbms, c_web, c_dsa) for s in cs_students],
+        *[(course.id, s.id) for course in (c_ml, c_ds_viz) for s in ds_students],
+        *[(course.id, s.id) for course in (c_net, c_cyber) for s in it_students],
     ]
     for cid, sid in enroll_pairs:
         db.add(Enrollment(course_id=cid, student_id=sid))
@@ -232,7 +259,7 @@ def seed_database(db: Session) -> bool:
                 "Dijkstra algorithm uses a min-heap priority queue to compute shortest paths when all edge weights are non-negative. "
                 "Negative edge weights break Dijkstra greedy assumptions and require Bellman-Ford instead."
             ),
-            uploaded_by=inst2.id,
+            uploaded_by=inst1.id,
             created_at=_ago(15),
         ),
         LearningMaterial(
@@ -246,7 +273,7 @@ def seed_database(db: Session) -> bool:
                 "Hash Tables provide O(1) expected lookup time with a well-distributed hash function. "
                 "In-order traversal of a Binary Search Tree always visits keys in sorted non-decreasing order."
             ),
-            uploaded_by=inst2.id,
+            uploaded_by=inst1.id,
             created_at=_ago(11),
         ),
         LearningMaterial(
@@ -262,6 +289,53 @@ def seed_database(db: Session) -> bool:
             ),
             uploaded_by=inst2.id,
             created_at=_ago(9),
+        ),
+        LearningMaterial(
+            course_id=c_ds_viz.id,
+            title="Dashboard Design & Chart Selection",
+            topic="Visualization",
+            material_type="note",
+            description="Choosing useful charts, encoding data clearly, and building readable dashboards.",
+            content_text=(
+                "Data visualization turns numbers into clear visual patterns for decision making. "
+                "Bar charts compare values across categories, while line charts show trends over time. "
+                "Scatter plots reveal correlation and outliers between two numeric variables. "
+                "A good dashboard shows the most important measures first and avoids misleading axes."
+            ),
+            uploaded_by=inst2.id,
+            created_at=_ago(8),
+        ),
+        LearningMaterial(
+            course_id=c_net.id,
+            title="OSI Model, TCP/IP & Subnetting Basics",
+            topic="Networking",
+            material_type="note",
+            description="Network layers, transport protocols, DNS, and IPv4 subnetting fundamentals.",
+            content_text=(
+                "The OSI model has seven layers: Physical, Data Link, Network, Transport, Session, Presentation, and Application. "
+                "TCP is connection oriented and guarantees ordered reliable delivery with acknowledgements and retransmission. "
+                "UDP is connectionless and has lower latency because it does not guarantee delivery. "
+                "DNS translates human readable domain names into IP addresses. "
+                "A subnet mask separates the network part from the host part of an IPv4 address."
+            ),
+            uploaded_by=inst3.id,
+            created_at=_ago(7),
+        ),
+        LearningMaterial(
+            course_id=c_cyber.id,
+            title="CIA Triad, OWASP Risks & Secure Web Apps",
+            topic="Cyber Security",
+            material_type="note",
+            description="Core security principles, common web attacks, and practical prevention controls.",
+            content_text=(
+                "The CIA triad stands for Confidentiality, Integrity, and Availability. "
+                "Hashing is one way and fits password storage, while encryption is reversible and protects data in transit. "
+                "SQL injection happens when untrusted input changes a database query, so use parameterized queries. "
+                "Cross site scripting injects script into pages, so escape output and validate input. "
+                "HTTPS with TLS protects data in transit between browser and server."
+            ),
+            uploaded_by=inst3.id,
+            created_at=_ago(6),
         ),
     ]
     db.add_all(materials)
@@ -313,7 +387,7 @@ def seed_database(db: Session) -> bool:
         status="published",
         results_released=True,
         due_date=_ahead(5),
-        created_by=inst2.id,
+        created_by=inst1.id,
         created_at=_ago(6),
     )
     a_dbms_draft = Assessment(
@@ -328,7 +402,34 @@ def seed_database(db: Session) -> bool:
         created_by=inst1.id,
         created_at=_ago(1),
     )
-    db.add_all([a_dbms_mid, a_dbms_tx, a_web_react, a_dsa_quiz, a_dbms_draft])
+    a_ml_quiz = Assessment(
+        course_id=c_ml.id,
+        title="Applied ML Concepts Check",
+        description="Supervised learning, evaluation metrics, and regularization.",
+        duration_minutes=15,
+        passing_percentage=50.0,
+        status="published",
+        results_released=True,
+        due_date=_ahead(9),
+        created_by=inst2.id,
+        created_at=_ago(8),
+    )
+    a_it_net = Assessment(
+        course_id=c_net.id,
+        title="Computer Networks Assessment",
+        description="OSI layers, TCP and UDP, DNS, and basic networking concepts.",
+        duration_minutes=15,
+        passing_percentage=50.0,
+        status="published",
+        results_released=True,
+        due_date=_ahead(9),
+        created_by=inst3.id,
+        created_at=_ago(5),
+    )
+    db.add_all([
+        a_dbms_mid, a_dbms_tx, a_web_react, a_dsa_quiz, a_dbms_draft,
+        a_ml_quiz, a_it_net,
+    ])
     db.flush()
 
     def _add_questions(assessment: Assessment, course_id: int, items, reviewer_id: int, material_id=None):
@@ -458,7 +559,53 @@ def seed_database(db: Session) -> bool:
              "a": "Pre-order", "b": "In-order", "c": "Post-order", "d": "Level-order", "correct": "B",
              "explanation": "In-order visits Left -> Root -> Right."},
         ],
-        inst2.id, materials[5].id,
+        inst1.id, materials[5].id,
+    )
+
+    q_ml_quiz = _add_questions(
+        a_ml_quiz, c_ml.id,
+        [
+            {"topic": "Machine Learning", "difficulty": "easy",
+             "question_text": "What is overfitting in machine learning?",
+             "a": "A model fits training data well but performs poorly on unseen data", "b": "A model trains too fast", "c": "A model has no parameters", "d": "A model uses only numeric data", "correct": "A",
+             "explanation": "Overfitting means the model memorizes training noise and does not generalize."},
+            {"topic": "Machine Learning", "difficulty": "easy",
+             "question_text": "Which metric measures the fraction of actual positive cases captured by the model?",
+             "a": "Precision", "b": "Recall", "c": "Accuracy", "d": "Learning rate", "correct": "B",
+             "explanation": "Recall is true positives divided by all actual positive cases."},
+            {"topic": "Regularization", "difficulty": "medium",
+             "question_text": "What does L2 Ridge regularization add to the loss function?",
+             "a": "The sum of squared weights", "b": "The sum of absolute weights", "c": "Random noise", "d": "More training epochs", "correct": "A",
+             "explanation": "L2 adds a penalty on squared weights to reduce model variance."},
+            {"topic": "Regularization", "difficulty": "medium",
+             "question_text": "Why is regularization used in model training?",
+             "a": "To increase model variance", "b": "To reduce overfitting and model variance", "c": "To remove all features", "d": "To replace the test set", "correct": "B",
+             "explanation": "Regularization limits model complexity and helps generalization."},
+        ],
+        inst2.id, materials[7].id,
+    )
+
+    q_it_net = _add_questions(
+        a_it_net, c_net.id,
+        [
+            {"topic": "Networking", "difficulty": "easy",
+             "question_text": "How many layers are in the OSI reference model?",
+             "a": "4", "b": "5", "c": "7", "d": "9", "correct": "C",
+             "explanation": "The OSI model has seven layers, from Physical to Application."},
+            {"topic": "Networking", "difficulty": "easy",
+             "question_text": "Which transport protocol is connection oriented and reliable?",
+             "a": "UDP", "b": "TCP", "c": "ICMP", "d": "ARP", "correct": "B",
+             "explanation": "TCP uses acknowledgements and retransmission to guarantee ordered delivery."},
+            {"topic": "Protocols", "difficulty": "medium",
+             "question_text": "What is the main purpose of DNS?",
+             "a": "Encrypt network traffic", "b": "Translate domain names into IP addresses", "c": "Assign MAC addresses", "d": "Compress files", "correct": "B",
+             "explanation": "DNS resolves human readable domain names to IP addresses."},
+            {"topic": "Protocols", "difficulty": "medium",
+             "question_text": "Which protocol is connectionless and has lower latency than TCP?",
+             "a": "UDP", "b": "TCP", "c": "SMTP", "d": "FTP", "correct": "A",
+             "explanation": "UDP sends datagrams without connection setup or delivery guarantees."},
+        ],
+        inst3.id, materials[9].id,
     )
 
     # Draft assessment with PENDING AI-generated questions (showcases approval gate immediately!)
@@ -533,21 +680,18 @@ def seed_database(db: Session) -> bool:
     _record_attempt(a_web_react, students[1], q_web_react, [True, True, True, False], days_ago=3)
     _record_attempt(a_dsa_quiz, students[1], q_dsa_quiz, [True, True, True, True], days_ago=2)
 
-    # Rohan: struggling in SQL & React
-    _record_attempt(a_dbms_mid, students[2], q_dbms_mid, [True, False, False, True, True, False], days_ago=5)
-    _record_attempt(a_web_react, students[2], q_web_react, [False, False, True, True], days_ago=3)
+    # Rohan (IT): weak in Networking fundamentals
+    _record_attempt(a_it_net, students[2], q_it_net, [False, False, False, True], days_ago=3)
 
-    # Sneha: solid DBMS, weak Data Structures
-    _record_attempt(a_dbms_mid, students[3], q_dbms_mid, [True, True, False, True, True, False], days_ago=4)
-    _record_attempt(a_dsa_quiz, students[3], q_dsa_quiz, [True, True, False, False], days_ago=1)
+    # Sneha (DS): weak in Regularization
+    _record_attempt(a_ml_quiz, students[3], q_ml_quiz, [True, True, False, False], days_ago=4)
 
-    # Karthik: mixed
+    # Karthik (CS): mixed
     _record_attempt(a_dbms_mid, students[4], q_dbms_mid, [True, True, False, False, False, False], days_ago=4)
     _record_attempt(a_web_react, students[4], q_web_react, [True, False, True, True], days_ago=2)
 
-    # Nisha: strong DSA, moderate DBMS
-    _record_attempt(a_dbms_mid, students[5], q_dbms_mid, [True, False, False, True, False, True], days_ago=3)
-    _record_attempt(a_dsa_quiz, students[5], q_dsa_quiz, [True, True, True, False], days_ago=1)
+    # Nisha (DS): moderate ML, weak Regularization
+    _record_attempt(a_ml_quiz, students[5], q_ml_quiz, [True, False, True, False], days_ago=3)
 
     # Generate personalized <50% learning recommendations for all students from real DB scores
     for s in students:

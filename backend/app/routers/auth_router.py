@@ -124,6 +124,18 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             detail="Invalid email or password",
         )
 
+    if payload.role and user.role != payload.role:
+        logger.warning(
+            "Login role mismatch for user_id=%s selected_role=%s actual_role=%s",
+            user.id,
+            payload.role,
+            user.role,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Entered wrong details or the selected role is different for this account.",
+        )
+
     if not user.is_active:
         logger.warning("Deactivated user attempted login: user_id=%s", user.id)
         raise HTTPException(

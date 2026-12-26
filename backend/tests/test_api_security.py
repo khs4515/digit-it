@@ -112,6 +112,13 @@ def test_instructors_cannot_access_other_instructors_courses(client, seeded_db):
     assert client.post(f"/api/v1/assessments/{draft.id}/publish", headers=inst2).status_code == 403
     assert client.get(f"/api/v1/assessments/{draft.id}/questions", headers=inst2).status_code == 403
 
+    # IT instructor sees only IT subjects and cannot access CS subjects.
+    inst3 = login_headers(client, "anirudh@scholarpulse.edu", "Instructor@123")
+    it_courses = client.get("/api/v1/courses", headers=inst3).json()
+    assert {c["code"] for c in it_courses} == {"IT301", "IT302"}
+    cs_course = seeded_db.query(Course).filter_by(code="CS301").first()
+    assert client.get(f"/api/v1/courses/{cs_course.id}/materials", headers=inst3).status_code == 403
+
 
 def test_student_cannot_read_another_students_attempt_or_answers(client, seeded_db):
     student = seeded_db.query(User).filter_by(email="aarav.sharma@gmail.com").first()
@@ -225,6 +232,19 @@ def test_xss_payloads_are_sanitized_before_storage(client, seeded_db):
     instructor = login_headers(client, "rajesh.kulkarni@scholarpulse.edu", "Instructor@123")
     inst = seeded_db.query(User).filter_by(email="rajesh.kulkarni@scholarpulse.edu").first()
     dbms = seeded_db.query(Course).filter_by(code="CS301").first()
+
+    # Duplicate subject titles are blocked across departments.
+    res = client.post(
+        "/api/v1/courses",
+        json={
+            "code": "IT399",
+            "title": "database management systems",
+            "instructor_id": inst.id,
+        },
+        headers=admin,
+    )
+    assert res.status_code == 409
+    assert "already exists" in res.json()["detail"]
 
     res = client.post(
         "/api/v1/courses",

@@ -69,6 +69,30 @@ def test_login_success_contains_secure_token_claims(client, seeded_db):
     assert me.json()["is_locked"] is False
 
 
+def test_login_role_must_match_selected_profile(client, seeded_db):
+    # Student details with the Admin profile must fail.
+    payload = login_payload(client, "aarav.sharma@gmail.com", "Student@123")
+    payload["role"] = "admin"
+    res = client.post("/api/v1/auth/login", json=payload)
+    assert res.status_code == 401
+    assert "role" in res.json()["detail"].lower()
+
+    # Instructor details with the Student profile must fail.
+    payload = login_payload(client, "anirudh@scholarpulse.edu", "Instructor@123")
+    payload["role"] = "student"
+    res = client.post("/api/v1/auth/login", json=payload)
+    assert res.status_code == 401
+    assert "role" in res.json()["detail"].lower()
+
+    # Correct selected profile succeeds.
+    payload = login_payload(client, "anirudh@scholarpulse.edu", "Instructor@123")
+    payload["role"] = "instructor"
+    res = client.post("/api/v1/auth/login", json=payload)
+    assert res.status_code == 200
+    assert res.json()["user"]["role"] == "instructor"
+    assert res.json()["user"]["department"] == "Information Technology"
+
+
 def test_invalid_credentials_return_generic_401(client, seeded_db):
     res = client.post(
         "/api/v1/auth/login",

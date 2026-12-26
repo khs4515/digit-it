@@ -7,7 +7,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from pypdf import PdfReader
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from app.auth import get_current_user, require_roles, verify_course_access
 from app.config import settings
@@ -132,9 +132,13 @@ def create_course(
     if not instructor:
         raise HTTPException(status_code=400, detail="Assigned user must be a valid instructor")
 
+    title = sanitize_text(payload.title) or payload.title.strip()
+    if db.query(Course).filter(func.lower(Course.title) == title.lower()).first():
+        raise HTTPException(status_code=409, detail="A subject with this title already exists")
+
     course = Course(
         code=code,
-        title=sanitize_text(payload.title) or payload.title.strip(),
+        title=title,
         description=sanitize_text(payload.description) if payload.description else None,
         category=(sanitize_text(payload.category) or "General") if payload.category else "General",
         semester=sanitize_text(payload.semester) if payload.semester else None,
@@ -175,7 +179,15 @@ def update_course(
             raise HTTPException(status_code=409, detail="Course code already exists")
         course.code = new_code
     if payload.title is not None:
-        course.title = sanitize_text(payload.title) or payload.title.strip()
+        new_title = sanitize_text(payload.title) or payload.title.strip()
+        duplicate = (
+            db.query(Course)
+            .filter(func.lower(Course.title) == new_title.lower(), Course.id != course_id)
+            .first()
+        )
+        if duplicate:
+            raise HTTPException(status_code=409, detail="A subject with this title already exists")
+        course.title = new_title
     if payload.description is not None:
         course.description = sanitize_text(payload.description)
     if payload.category is not None:

@@ -75,7 +75,7 @@ export default function LoginPage() {
       };
       let loggedUser;
       if (mode === 'login') {
-        loggedUser = await login(email, password, captchaPayload);
+        loggedUser = await login(email, password, captchaPayload, profile);
       } else {
         loggedUser = await register({
           full_name: fullName,
@@ -198,7 +198,7 @@ export default function LoginPage() {
             </h2>
             <p className="mt-1 text-xs text-slate-500">
               {mode === 'login'
-                ? 'Select your profile and sign in.'
+                ? 'Select your profile and sign in. The account role must match the selected profile.'
                 : 'Sign up as a student. Ask Admin for instructor access.'}
             </p>
 

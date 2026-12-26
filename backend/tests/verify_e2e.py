@@ -74,7 +74,7 @@ def main():
     try:
         # 1. Seed DB
         assert seed_database(db) is True
-        print("[PASS] 1. Seeded demo data for Admin, 2 Instructors, 6 Students, 4 Courses")
+        print("[PASS] 1. Seeded demo data for Admin, 3 Instructors, 6 Students, 7 Courses")
 
         # 2. Compile MySQL 8.0 DDL for every model
         mysql_dialect = mysql.dialect()
@@ -235,7 +235,7 @@ def main():
         assert inst_dash["kpis"]["total_submissions"] > 0
 
         admin_ov = admin_router.admin_overview(db, admin)
-        assert admin_ov["total_students"] == 6 and admin_ov["total_instructors"] == 2 and admin_ov["total_courses"] == 4
+        assert admin_ov["total_students"] == 6 and admin_ov["total_instructors"] == 3 and admin_ov["total_courses"] == 7
 
         csv_resp = analytics_router.export_reports_csv(None, None, None, None, db, inst)
         assert csv_resp.media_type == "text/csv"

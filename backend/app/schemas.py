@@ -65,6 +65,7 @@ class UserOut(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=128)
+    role: Optional[Literal["admin", "instructor", "student"]] = None
     captcha_token: Optional[str] = Field(None, max_length=2000)
     captcha_answer: Optional[str] = Field(None, max_length=20)
 

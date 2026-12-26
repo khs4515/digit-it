@@ -18,6 +18,7 @@ def test_all_seven_business_rules_over_http(client, seeded_db):
     courses = res.json()
     assert len(courses) == 3
     assert all(c["code"] != "DS402" for c in courses)
+    assert all(c["code"] != "IT301" for c in courses)
 
     ml = seeded_db.query(Course).filter_by(code="DS402").first()
     assert client.get(f"/api/v1/courses/{ml.id}/materials", headers=student).status_code == 403
@@ -152,8 +153,8 @@ def test_all_seven_business_rules_over_http(client, seeded_db):
     assert res.status_code == 200
     overview = res.json()
     assert overview["total_students"] == 6
-    assert overview["total_instructors"] == 2
-    assert overview["total_courses"] == 4
+    assert overview["total_instructors"] == 3
+    assert overview["total_courses"] == 7
 
     # CSV export needs CSV formula neutralization
     student_user = seeded_db.query(User).filter_by(email="aarav.sharma@gmail.com").first()

@@ -486,6 +486,7 @@ printf "  API health   : http://localhost:%s/api/v1/health\n" "$PORT"
 printf "  API docs     : http://localhost:%s/docs\n" "$PORT"
 printf "  Demo Admin   : admin@scholarpulse.edu / Admin@123\n"
 printf "  Demo Teacher : rajesh.kulkarni@scholarpulse.edu / Instructor@123\n"
+printf "  IT Teacher   : anirudh@scholarpulse.edu / Instructor@123\n"
 printf "  Demo Student : aarav.sharma@gmail.com / Student@123\n"
 printf "  Reminder     : Change all demo passwords before real use.\n"
 if [ "$MYSQL_READY" -eq 1 ]; then
