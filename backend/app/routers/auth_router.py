@@ -7,9 +7,31 @@ from app.config import settings
 from app.database import get_db
 from app.logging_config import logger
 from app.models import User
-from app.schemas import CaptchaOut, LoginRequest, TokenResponse, UserOut, UserRegister
+from app.schemas import CaptchaOut, DepartmentOut, LoginRequest, TokenResponse, UserOut, UserRegister
 from app.security import captcha_manager, enforce_password_policy, sanitize_text
 from app.time_utils import utcnow
+
+# Existing departments and the roll number prefix for each one.
+DEPARTMENT_PREFIXES = {
+    "Computer Science": "cs",
+    "Information Technology": "it",
+    "Data Science": "ds",
+}
+
+
+def _next_roll_number(db: Session, department: str) -> str:
+    """Return the next free roll number for a department, e.g. cs04."""
+    prefix = DEPARTMENT_PREFIXES[department]
+    rolls = db.query(User.roll_number).filter(User.roll_number.like(f"{prefix}%")).all()
+    highest = 0
+    for (roll,) in rolls:
+        if not roll:
+            continue
+        suffix = roll.strip()[len(prefix):]
+        if roll.strip().lower().startswith(prefix) and suffix.isdigit():
+            highest = max(highest, int(suffix))
+    return f"{prefix}{highest + 1:02d}"
+
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 
@@ -37,6 +59,19 @@ def get_captcha():
     """Issue a single-use signed math CAPTCHA (no third-party service required)."""
     data = captcha_manager.generate()
     return CaptchaOut(**data, enabled=settings.ENFORCE_CAPTCHA)
+
+
+@router.get("/departments", response_model=list[DepartmentOut], tags=["Authentication"])
+def list_departments(db: Session = Depends(get_db)):
+    """List the departments a student can select during sign up."""
+    return [
+        DepartmentOut(
+            name=name,
+            prefix=prefix,
+            next_roll_number=_next_roll_number(db, name),
+        )
+        for name, prefix in DEPARTMENT_PREFIXES.items()
+    ]
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -126,13 +161,14 @@ def register_student(payload: UserRegister, db: Session = Depends(get_db)):
         )
     enforce_password_policy(payload.password)
 
+    department = payload.department
     user = User(
         full_name=sanitize_text(payload.full_name) or payload.full_name.strip(),
         email=email,
         password_hash=hash_password(payload.password),
         role="student",
-        department=sanitize_text(payload.department or "Computer Science"),
-        roll_number=sanitize_text(payload.roll_number) if payload.roll_number else None,
+        department=department,
+        roll_number=_next_roll_number(db, department),
         is_active=True,
     )
     db.add(user)

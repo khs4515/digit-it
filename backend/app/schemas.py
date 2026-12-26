@@ -22,10 +22,19 @@ class UserRegister(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
-    department: Optional[str] = Field("Computer Science", max_length=100)
-    roll_number: Optional[str] = Field(None, max_length=50)
+    department: Literal[
+        "Computer Science",
+        "Information Technology",
+        "Data Science",
+    ] = "Computer Science"
     captcha_token: Optional[str] = Field(None, max_length=2000)
     captcha_answer: Optional[str] = Field(None, max_length=20)
+
+
+class DepartmentOut(BaseModel):
+    name: str
+    prefix: str
+    next_roll_number: str
 
 
 class UserUpdate(BaseModel):

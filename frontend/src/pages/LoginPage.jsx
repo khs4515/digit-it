@@ -19,8 +19,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [rollNumber, setRollNumber] = useState('');
-  const [department, setDepartment] = useState('Computer Science');
+  const [departments, setDepartments] = useState([]);
+  const [department, setDepartment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [captcha, setCaptcha] = useState(null);
@@ -40,9 +40,25 @@ export default function LoginPage() {
     }
   }, []);
 
+  const loadDepartments = useCallback(async () => {
+    try {
+      const data = await api.get('/auth/departments');
+      setDepartments(data);
+      setDepartment((current) =>
+        data.some((d) => d.name === current) ? current : data[0]?.name || ''
+      );
+    } catch {
+      setError('Could not load the department list. Please refresh the page.');
+    }
+  }, []);
+
   useEffect(() => {
     loadCaptcha();
-  }, [loadCaptcha]);
+    loadDepartments();
+  }, [loadCaptcha, loadDepartments]);
+
+  const selectedDepartment = departments.find((d) => d.name === department);
+  const rollNumber = selectedDepartment?.next_roll_number || '';
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -65,7 +81,6 @@ export default function LoginPage() {
           full_name: fullName,
           email,
           password,
-          roll_number: rollNumber || undefined,
           department,
           ...captchaPayload,
         });
@@ -80,6 +95,7 @@ export default function LoginPage() {
     } catch (err) {
       setError(err.message || 'Authentication failed');
       loadCaptcha();
+      if (mode === 'register') loadDepartments();
     } finally {
       setSubmitting(false);
     }
@@ -232,24 +248,43 @@ export default function LoginPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label-text">Roll Number</label>
-                      <input
+                      <label className="label-text" htmlFor="signup-department">
+                        Department
+                      </label>
+                      <select
+                        id="signup-department"
                         className="input-field"
-                        value={rollNumber}
-                        onChange={(e) => setRollNumber(e.target.value)}
-                        placeholder="cs05"
-                      />
-                    </div>
-                    <div>
-                      <label className="label-text">Department</label>
-                      <input
-                        className="input-field"
+                        required
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        placeholder="Computer Science"
+                      >
+                        {departments.length === 0 && (
+                          <option value="">Loading...</option>
+                        )}
+                        {departments.map((d) => (
+                          <option key={d.name} value={d.name}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="label-text">Roll Number</label>
+                      <input
+                        className="input-field bg-slate-50 text-slate-600"
+                        value={rollNumber}
+                        readOnly
+                        tabIndex={-1}
+                        title="Roll number is set from the department"
+                        placeholder="Select a department"
                       />
                     </div>
                   </div>
+                  <p className="text-[11px] text-slate-500">
+                    The roll number is set from the department: Computer Science
+                    starts with cs, Information Technology with it, and Data
+                    Science with ds.
+                  </p>
                 </>
               )}
 
