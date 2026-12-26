@@ -116,7 +116,7 @@ def main():
         )
         admin = db.query(models.User).filter_by(email="admin@scholarpulse.edu").first()
         inst = db.query(models.User).filter_by(email="rajesh.kulkarni@scholarpulse.edu").first()
-        stu = db.query(models.User).filter_by(email="cs01@scholarpulse.edu").first()
+        stu = db.query(models.User).filter_by(email="aarav.sharma@gmail.com").first()
         print("[PASS] 3. JWT & bcrypt authentication verified (invalid password -> 401)")
 
         # 4. Business Rule 1: Enrollment-only access

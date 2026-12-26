@@ -44,7 +44,7 @@ def seed_database(db: Session) -> bool:
         email="admin@scholarpulse.edu",
         password_hash=hash_password("Admin@123"),
         role="admin",
-        department="Academic Operations",
+        department="Admin",
     )
     inst1 = User(
         full_name="Dr. Rajesh Kulkarni",
@@ -60,14 +60,15 @@ def seed_database(db: Session) -> bool:
         role="instructor",
         department="Data Science",
     )
-    # Instructor emails use the instructor name; student emails use the roll number.
+    # Staff emails use the @scholarpulse.edu domain. Students use normal
+    # personal email addresses, like any other public application.
     students_data = [
-        ("Aarav Sharma", "cs01@scholarpulse.edu", "cs01", "Computer Science"),
-        ("Priya Patel", "cs02@scholarpulse.edu", "cs02", "Computer Science"),
-        ("Rohan Verma", "it01@scholarpulse.edu", "it01", "Information Technology"),
-        ("Sneha Reddy", "ds01@scholarpulse.edu", "ds01", "Data Science"),
-        ("Karthik Iyer", "cs03@scholarpulse.edu", "cs03", "Computer Science"),
-        ("Nisha Kapoor", "ds02@scholarpulse.edu", "ds02", "Data Science"),
+        ("Aarav Sharma", "aarav.sharma@gmail.com", "cs01", "Computer Science"),
+        ("Priya Patel", "priya.patel@gmail.com", "cs02", "Computer Science"),
+        ("Rohan Verma", "rohan.verma@gmail.com", "it01", "Information Technology"),
+        ("Sneha Reddy", "sneha.reddy@gmail.com", "ds01", "Data Science"),
+        ("Karthik Iyer", "karthik.iyer@gmail.com", "cs03", "Computer Science"),
+        ("Nisha Kapoor", "nisha.kapoor@gmail.com", "ds02", "Data Science"),
     ]
     students = [
         User(
@@ -520,7 +521,7 @@ def seed_database(db: Session) -> bool:
         att.passed = pct >= assessment.passing_percentage
         db.flush()
 
-    # Aarav (cs01@scholarpulse.edu):
+    # Aarav (aarav.sharma@gmail.com):
     # - Strong in SQL (3/3 = 100%), WEAK in Normalization (1/3 = 33.3% -> <50% recommendation!)
     _record_attempt(a_dbms_mid, students[0], q_dbms_mid, [True, True, True, True, False, False], days_ago=6)
     # - React strong (2/2 = 100%), Authentication weak (0/2 = 0% -> <50% recommendation!)

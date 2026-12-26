@@ -18,6 +18,11 @@ const EMPTY_FORM = {
   roll_number: '',
 };
 
+const DEPARTMENTS = ['Computer Science', 'Information Technology', 'Data Science'];
+const ADMIN_DEPARTMENT = 'Admin';
+const STAFF_EMAIL_SUFFIX = '@scholarpulse.edu';
+const isStaffRole = (role) => role === 'admin' || role === 'instructor';
+
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,18 +68,40 @@ export default function AdminUsers() {
       email: u.email,
       password: '',
       role: u.role,
-      department: u.department || '',
-      roll_number: u.roll_number || '',
+      department: u.role === 'admin' ? ADMIN_DEPARTMENT : u.department || DEPARTMENTS[0],
+      roll_number: u.role === 'student' ? u.roll_number || '' : '',
     });
     setModalOpen(true);
   }
 
+  function changeRole(role) {
+    setForm((current) => {
+      const next = { ...current, role };
+      if (role === 'admin') {
+        next.department = ADMIN_DEPARTMENT;
+        next.roll_number = '';
+      } else {
+        if (!DEPARTMENTS.includes(next.department)) next.department = DEPARTMENTS[0];
+        if (role === 'instructor') next.roll_number = '';
+      }
+      return next;
+    });
+  }
+
   async function handleSave(e) {
     e.preventDefault();
-    setSaving(true);
     setError('');
+    const payload = { ...form };
+    if (isStaffRole(payload.role)) {
+      if (!payload.email.trim().toLowerCase().endsWith(STAFF_EMAIL_SUFFIX)) {
+        setError(`Instructor and Admin emails must end with ${STAFF_EMAIL_SUFFIX}`);
+        return;
+      }
+      delete payload.roll_number;
+    }
+    if (payload.role === 'admin') payload.department = ADMIN_DEPARTMENT;
+    setSaving(true);
     try {
-      const payload = { ...form };
       if (editing && !payload.password) delete payload.password;
       if (editing) {
         await api.put(`/admin/users/${editing.id}`, payload);
@@ -197,8 +224,10 @@ export default function AdminUsers() {
                       </Badge>
                     </td>
                     <td className="px-5 py-3.5 text-xs text-slate-600">
-                      <p>{u.department || '—'}</p>
-                      {u.roll_number && <p className="font-mono text-slate-400">{u.roll_number}</p>}
+                      <p>{u.role === 'admin' ? ADMIN_DEPARTMENT : u.department || '—'}</p>
+                      {u.role === 'student' && u.roll_number && (
+                        <p className="font-mono text-slate-400">{u.roll_number}</p>
+                      )}
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex flex-col items-start gap-1">
@@ -276,7 +305,7 @@ export default function AdminUsers() {
               <select
                 className="input-field"
                 value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                onChange={(e) => changeRole(e.target.value)}
               >
                 <option value="student">Student</option>
                 <option value="instructor">Instructor</option>
@@ -293,27 +322,42 @@ export default function AdminUsers() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder={isStaffRole(form.role) ? 'name@scholarpulse.edu' : 'name@gmail.com'}
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              {isStaffRole(form.role)
+                ? 'Instructor and Admin emails must end with @scholarpulse.edu.'
+                : 'Students can use any personal email.'}
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label-text">Department</label>
-              <input
+              <select
                 className="input-field"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-              />
+                disabled={form.role === 'admin'}
+              >
+                {(form.role === 'admin' ? [ADMIN_DEPARTMENT] : DEPARTMENTS).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div>
-              <label className="label-text">Roll Number (Optional)</label>
-              <input
-                className="input-field"
-                value={form.roll_number}
-                onChange={(e) => setForm({ ...form, roll_number: e.target.value })}
-                placeholder="cs04"
-              />
-            </div>
+            {form.role === 'student' && (
+              <div>
+                <label className="label-text">Roll Number (Optional)</label>
+                <input
+                  className="input-field"
+                  value={form.roll_number}
+                  onChange={(e) => setForm({ ...form, roll_number: e.target.value })}
+                  placeholder="cs04"
+                />
+              </div>
+            )}
           </div>
 
           <div>

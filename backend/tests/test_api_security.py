@@ -42,7 +42,7 @@ def test_unauthenticated_requests_are_blocked(client, seeded_db):
 
 
 def test_student_cannot_reach_admin_or_management_endpoints(client, seeded_db):
-    headers = login_headers(client, "cs01@scholarpulse.edu", "Student@123")
+    headers = login_headers(client, "aarav.sharma@gmail.com", "Student@123")
     blocked = [
         ("get", "/api/v1/admin/users", None),
         ("get", "/api/v1/admin/overview", None),
@@ -114,12 +114,12 @@ def test_instructors_cannot_access_other_instructors_courses(client, seeded_db):
 
 
 def test_student_cannot_read_another_students_attempt_or_answers(client, seeded_db):
-    student = seeded_db.query(User).filter_by(email="cs01@scholarpulse.edu").first()
-    priya = seeded_db.query(User).filter_by(email="cs02@scholarpulse.edu").first()
+    student = seeded_db.query(User).filter_by(email="aarav.sharma@gmail.com").first()
+    priya = seeded_db.query(User).filter_by(email="priya.patel@gmail.com").first()
     priya_attempt = seeded_db.query(AssessmentAttempt).filter_by(student_id=priya.id).first()
     assert priya_attempt is not None
 
-    stu_headers = login_headers(client, "cs01@scholarpulse.edu", "Student@123")
+    stu_headers = login_headers(client, "aarav.sharma@gmail.com", "Student@123")
     assert client.get(f"/api/v1/attempts/{priya_attempt.id}/session", headers=stu_headers).status_code == 404
     assert client.get(f"/api/v1/attempts/{priya_attempt.id}/result", headers=stu_headers).status_code == 403
     assert client.post(f"/api/v1/attempts/{priya_attempt.id}/answer", json={"question_id": 1, "selected_option": "A"}, headers=stu_headers).status_code == 404
@@ -133,7 +133,7 @@ def test_student_cannot_read_another_students_attempt_or_answers(client, seeded_
         ("post", "/api/v1/auth/register", {"full_name": "X", "email": "bad-email", "password": "Strong@123"}),
         ("post", "/api/v1/auth/register", {"full_name": "Valid Name", "email": "v@x.com", "password": "Ab@1"}),
         ("post", "/api/v1/auth/register", {"full_name": "A", "email": "v@x.com", "password": "Strong@123"}),
-        ("post", "/api/v1/auth/login", {"email": "cs01@scholarpulse.edu"}),
+        ("post", "/api/v1/auth/login", {"email": "aarav.sharma@gmail.com"}),
         ("post", "/api/v1/auth/login", {"email": "not-an-email", "password": "x"}),
     ],
 )
@@ -148,7 +148,7 @@ def test_auth_input_validation_returns_422(client, method, path, body):
 def test_malformed_json_returns_clean_422(client):
     res = client.post(
         "/api/v1/auth/login",
-        content=b'{"email": "cs01@scholarpulse.edu", "password": ',
+        content=b'{"email": "aarav.sharma@gmail.com", "password": ',
         headers={"Content-Type": "application/json"},
     )
     assert res.status_code == 422

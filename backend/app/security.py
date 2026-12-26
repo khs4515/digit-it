@@ -20,6 +20,16 @@ from typing import Deque, Dict, Optional, Set, Tuple
 from fastapi import HTTPException, status
 from app.config import settings
 
+# Existing departments, the roll number prefix for each one, and staff rules.
+DEPARTMENT_PREFIXES = {
+    "Computer Science": "cs",
+    "Information Technology": "it",
+    "Data Science": "ds",
+}
+ADMIN_DEPARTMENT = "Admin"
+STAFF_ROLES = ("admin", "instructor")
+STAFF_EMAIL_DOMAIN = "scholarpulse.edu"
+
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _PASSWORD_UPPER = re.compile(r"[A-Z]")
@@ -90,6 +100,15 @@ def enforce_password_policy(password: str) -> str:
         return validate_password_strength(password)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+def enforce_staff_email_domain(role: str, email: str) -> None:
+    """Instructor and Admin accounts must use the @scholarpulse.edu email domain."""
+    if role in STAFF_ROLES and not email.strip().lower().endswith(f"@{STAFF_EMAIL_DOMAIN}"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{role.capitalize()} email must end with @{STAFF_EMAIL_DOMAIN}",
+        )
 
 
 def clean_external_url(url: Optional[str]) -> Optional[str]:

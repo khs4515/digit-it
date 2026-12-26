@@ -7,8 +7,16 @@ from app.auth import hash_password, require_roles
 from app.database import get_db
 from app.logging_config import get_log_stats, logger, purge_old_logs, read_recent_logs
 from app.models import Assessment, AssessmentAttempt, Course, LearningMaterial, User
+from app.routers.auth_router import _next_roll_number
 from app.schemas import UserCreate, UserOut, UserUpdate
-from app.security import enforce_password_policy, sanitize_text
+from app.security import (
+    ADMIN_DEPARTMENT,
+    DEPARTMENT_PREFIXES,
+    STAFF_EMAIL_DOMAIN,
+    enforce_password_policy,
+    enforce_staff_email_domain,
+    sanitize_text,
+)
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Admin Management"])
 admin_only = require_roles(["admin"])
@@ -46,18 +54,37 @@ def create_user(
     db: Session = Depends(get_db),
     current_user: User = Depends(admin_only),
 ):
+    role = payload.role
     email = payload.email.strip().lower()
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=409, detail="Email is already registered")
+    enforce_staff_email_domain(role, email)
     enforce_password_policy(payload.password)
+
+    # Admin belongs to the Admin department only. Instructors and students
+    # select one of the existing departments.
+    department = sanitize_text(payload.department) if payload.department else None
+    if role == "admin":
+        department = ADMIN_DEPARTMENT
+    elif department not in DEPARTMENT_PREFIXES:
+        raise HTTPException(status_code=400, detail="Select an existing department")
+
+    # Only students have a roll number. Staff accounts never get one.
+    roll_number = None
+    if role == "student":
+        roll_number = (
+            sanitize_text(payload.roll_number)
+            if payload.roll_number
+            else _next_roll_number(db, department)
+        )
 
     user = User(
         full_name=sanitize_text(payload.full_name) or payload.full_name.strip(),
         email=email,
         password_hash=hash_password(payload.password),
-        role=payload.role,
-        department=sanitize_text(payload.department) if payload.department else None,
-        roll_number=sanitize_text(payload.roll_number) if payload.roll_number else None,
+        role=role,
+        department=department,
+        roll_number=roll_number,
         is_active=True,
     )
     db.add(user)
@@ -91,10 +118,23 @@ def update_user(
         if user.id == current_user.id and payload.role != "admin":
             raise HTTPException(status_code=400, detail="You cannot remove your own admin role")
         user.role = payload.role
-    if payload.department is not None:
-        user.department = sanitize_text(payload.department)
-    if payload.roll_number is not None:
-        user.roll_number = sanitize_text(payload.roll_number)
+
+    # Instructor and Admin accounts keep the @scholarpulse.edu domain.
+    enforce_staff_email_domain(user.role, user.email)
+
+    if user.role == "admin":
+        user.department = ADMIN_DEPARTMENT
+        user.roll_number = None
+    else:
+        if payload.department is not None:
+            department = sanitize_text(payload.department)
+            if department not in DEPARTMENT_PREFIXES:
+                raise HTTPException(status_code=400, detail="Select an existing department")
+            user.department = department
+        if user.role == "instructor":
+            user.roll_number = None
+        elif payload.roll_number is not None:
+            user.roll_number = sanitize_text(payload.roll_number)
     if payload.is_active is not None:
         if user.id == current_user.id and not payload.is_active:
             raise HTTPException(status_code=400, detail="You cannot deactivate your own account")

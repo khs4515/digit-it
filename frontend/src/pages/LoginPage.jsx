@@ -296,8 +296,14 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@scholarpulse.edu"
+                  placeholder={mode === 'register' ? 'you@gmail.com' : 'Enter your email'}
                 />
+                {mode === 'register' && (
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Students can use any personal email. Instructor and Admin
+                    accounts use @scholarpulse.edu.
+                  </p>
+                )}
               </div>
 
               <div>

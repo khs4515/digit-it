@@ -8,15 +8,13 @@ from app.database import get_db
 from app.logging_config import logger
 from app.models import User
 from app.schemas import CaptchaOut, DepartmentOut, LoginRequest, TokenResponse, UserOut, UserRegister
-from app.security import captcha_manager, enforce_password_policy, sanitize_text
+from app.security import (
+    DEPARTMENT_PREFIXES,
+    captcha_manager,
+    enforce_password_policy,
+    sanitize_text,
+)
 from app.time_utils import utcnow
-
-# Existing departments and the roll number prefix for each one.
-DEPARTMENT_PREFIXES = {
-    "Computer Science": "cs",
-    "Information Technology": "it",
-    "Data Science": "ds",
-}
 
 
 def _next_roll_number(db: Session, department: str) -> str:
