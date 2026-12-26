@@ -1,29 +1,24 @@
-# Render Blueprint for ScholarPulse FastAPI Backend
-# Provision a free/managed MySQL 8.0 database (e.g. Aiven or Railway)
-# and paste its mysql+pymysql://... URI into DATABASE_URL in the Render dashboard.
+# Render Blueprint for ScholarPulse (single free web service).
+# The Docker image builds the React frontend and serves it together with the
+# FastAPI backend from one URL. Data lives in SQLite inside the container and
+# is re-seeded with the demo data on every fresh start.
 services:
   - type: web
-    name: scholarpulse-api
-    runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    name: scholarpulse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/v1/health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
       - key: DATABASE_URL
-        sync: false
-      - key: JWT_SECRET_KEY
-        generateValue: true
-      - key: CORS_ORIGINS
-        sync: false
+        value: sqlite:///./scholarpulse.db
       - key: AUTO_SEED
         value: "true"
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.0-flash
+      - key: JWT_SECRET_KEY
+        generateValue: true
       - key: JWT_ISSUER
         value: scholarpulse-api
       - key: JWT_AUDIENCE
@@ -34,5 +29,3 @@ services:
         value: "true"
       - key: LOG_RETENTION_DAYS
         value: "7"
-      - key: ENVIRONMENT
-        value: production
