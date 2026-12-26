@@ -433,14 +433,19 @@ def add_manual_question(
     a = db.query(Assessment).filter(Assessment.id == payload.assessment_id).first()
     if not a:
         raise HTTPException(status_code=404, detail="Assessment not found")
-    verify_course_access(db, current_user, a.course_id)
+    course = verify_course_access(db, current_user, a.course_id)
 
     # Manual questions authored by instructor start approved
+    topic = (payload.topic or "").strip()
+    if not topic:
+        subject_topics = get_subject_topics(course.title, course.code)
+        topic = subject_topics[0] if subject_topics else course.title
+    topic = sanitize_text(topic) or topic
     q = Question(
         assessment_id=a.id,
         course_id=a.course_id,
         material_id=payload.material_id,
-        topic=payload.topic.strip(),
+        topic=topic,
         difficulty=payload.difficulty,
         question_text=payload.question_text.strip(),
         option_a=payload.option_a.strip(),
@@ -489,10 +494,9 @@ async def generate_ai_questions_endpoint(
             material_text = "\n".join(p for p in material_parts if p and p.strip())
 
     # The generative agent uses ONLY the selected subject of this course.
+    # Topic focus is removed: always use the first subject topic.
     subject_topics = get_subject_topics(course.title, course.code)
-    topic = (payload.topic or "").strip()
-    if not topic or topic not in subject_topics:
-        topic = subject_topics[0] if subject_topics else course.title
+    topic = subject_topics[0] if subject_topics else course.title
 
     existing_questions = [
         text

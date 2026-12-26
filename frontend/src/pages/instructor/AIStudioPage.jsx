@@ -45,7 +45,6 @@ export default function AIStudioPage() {
   const [editForm, setEditForm] = useState({});
   const [manualOpen, setManualOpen] = useState(false);
   const [manualForm, setManualForm] = useState({
-    topic: '',
     difficulty: 'medium',
     question_text: '',
     option_a: '',
@@ -216,7 +215,6 @@ export default function AIStudioPage() {
       });
       setManualOpen(false);
       setManualForm({
-        topic: '',
         difficulty: 'medium',
         question_text: '',
         option_a: '',
@@ -535,11 +533,7 @@ export default function AIStudioPage() {
       {/* Add Manual Question Modal */}
       <Modal open={manualOpen} onClose={() => setManualOpen(false)} title="Add Manual MCQ Question" size="lg">
         <form onSubmit={saveManual} className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="label-text">Topic</label>
-              <input className="input-field" required placeholder="e.g. SQL" value={manualForm.topic} onChange={(e) => setManualForm({ ...manualForm, topic: e.target.value })} />
-            </div>
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label-text">Difficulty</label>
               <select className="input-field" value={manualForm.difficulty} onChange={(e) => setManualForm({ ...manualForm, difficulty: e.target.value })}>

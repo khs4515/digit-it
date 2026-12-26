@@ -206,7 +206,7 @@ class AssessmentOut(BaseModel):
 
 class QuestionCreate(BaseModel):
     assessment_id: int
-    topic: str = Field(..., min_length=2, max_length=120)
+    topic: Optional[str] = Field(None, min_length=2, max_length=120)
     difficulty: Literal["easy", "medium", "hard"] = "medium"
     question_text: str = Field(..., min_length=5, max_length=5000)
     option_a: str = Field(..., min_length=1, max_length=500)
