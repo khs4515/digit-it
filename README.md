@@ -144,13 +144,7 @@ Notes:
 | 13 | API versioning | All API routes are under `/api/v1/...`. Health is `/api/v1/health`. Frontend default base URL is `/api/v1`. Old `/api/...` routes return 404. |
 | 14 | Avoid duplicate code and unnecessary dependencies | Shared helpers and centralized API client. Runtime dependencies stay in `requirements.txt`. Test-only dependencies stay in `requirements-dev.txt`. |
 
-Extra controls:
 
-- Rate limiting on login, registration, and AI generation.
-- Security headers on API responses.
-- CORS with explicit origins and credentials.
-- Secrets excluded from Git.
-- Authenticated and authorized file downloads.
 
 ## 9. AI Integration
 
@@ -479,20 +473,3 @@ Common checks:
 - Backend is running on the configured port.
 - `CORS_ORIGINS` matches the frontend origin when they are separate.
 
-## 23. Files Kept Local Only
-
-These files stay local and are not committed:
-
-- `README.md`
-- `INSTALLATION.md`
-- `docs/`
-
-Generated runtime files are also excluded:
-
-- `backend/.env`
-- `frontend/.env`
-- databases
-- logs
-- uploads
-- virtual environments
-- build output
