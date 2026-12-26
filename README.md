@@ -66,15 +66,13 @@ Notes:
 - Python is one of the two allowed backend languages.
 - React is one of the two allowed frontend frameworks.
 - MySQL is one of the three allowed databases.
-- SQLite is only for local development and the Render free tier. MySQL stays the supported production database.
-- No extra backend framework was added.
 - AI works without an API key because the built-in engine is the default.
 
 ## 6. Architecture
 
 - Frontend: React single-page app built with Vite.
-- Backend: FastAPI with SQLAlchemy ORM.
-- Database: MySQL 8.0+ in production, SQLite for local and Render.
+- Backend: Python,FastAPI with SQLAlchemy ORM.
+- Database: MySQL 8.0+ in production.
 - AI: Gemini optional. Built-in engine generates and evaluates questions when no key is set.
 - Deployment: Docker image. FastAPI serves the API and built frontend on one port.
 - API base path: `/api/v1`.
