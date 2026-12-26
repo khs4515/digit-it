@@ -27,6 +27,37 @@ from app.security import clean_external_url, ensure_safe_upload_path, sanitize_t
 
 router = APIRouter(prefix="/api/v1/courses", tags=["Courses & Materials"])
 
+DEPARTMENT_PREFIXES = {
+    "CS": "Computer Science",
+    "IT": "Information Technology",
+    "DS": "Data Science",
+}
+PREFIX_BY_DEPARTMENT = {v: k for k, v in DEPARTMENT_PREFIXES.items()}
+
+
+def _course_department(db: Session, course: Course) -> Optional[str]:
+    """Resolve the department of a course from its code prefix or its instructor."""
+    prefix = (course.code or "").strip().upper()[:2]
+    if prefix in DEPARTMENT_PREFIXES:
+        return DEPARTMENT_PREFIXES[prefix]
+    instructor = db.query(User).filter(User.id == course.instructor_id).first()
+    dept = (instructor.department or "").strip() if instructor else ""
+    return dept if dept in PREFIX_BY_DEPARTMENT else None
+
+
+def _check_code_matches_instructor(code: str, instructor: User) -> None:
+    """Reject a known department code prefix that conflicts with the instructor department."""
+    prefix = (code or "").strip().upper()[:2]
+    dept = (instructor.department or "").strip()
+    if prefix in DEPARTMENT_PREFIXES and dept in PREFIX_BY_DEPARTMENT and DEPARTMENT_PREFIXES[prefix] != dept:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Course code '{code}' belongs to {DEPARTMENT_PREFIXES[prefix]}, but the assigned "
+                f"instructor is from {dept}. Match the course code to the instructor department."
+            ),
+        )
+
 
 def _serialize_course(db: Session, course: Course) -> CourseOut:
     return CourseOut(
@@ -115,6 +146,13 @@ def list_courses(
         )
 
     courses = query.order_by(Course.created_at.desc()).all()
+    if current_user.role == "student":
+        student_dept = (current_user.department or "").strip()
+        if student_dept in PREFIX_BY_DEPARTMENT:
+            courses = [
+                c for c in courses
+                if _course_department(db, c) in (None, student_dept)
+            ]
     return [_serialize_course(db, c) for c in courses]
 
 
@@ -135,6 +173,8 @@ def create_course(
     title = sanitize_text(payload.title) or payload.title.strip()
     if db.query(Course).filter(func.lower(Course.title) == title.lower()).first():
         raise HTTPException(status_code=409, detail="A subject with this title already exists")
+
+    _check_code_matches_instructor(code, instructor)
 
     course = Course(
         code=code,
@@ -202,6 +242,14 @@ def update_course(
             raise HTTPException(status_code=400, detail="Assigned user must be an instructor")
         course.instructor_id = instructor.id
 
+    final_instructor = db.query(User).filter(User.id == course.instructor_id).first()
+    if final_instructor:
+        try:
+            _check_code_matches_instructor(course.code, final_instructor)
+        except HTTPException:
+            db.rollback()
+            raise
+
     db.commit()
     db.refresh(course)
     logger.info("Course updated course_id=%s admin_id=%s", course.id, current_user.id)
@@ -254,6 +302,18 @@ def enroll_student(
     student = db.query(User).filter(User.id == payload.student_id, User.role == "student").first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
+
+    course = db.query(Course).filter(Course.id == course_id).first()
+    course_dept = _course_department(db, course) if course else None
+    student_dept = (student.department or "").strip()
+    if course_dept and student_dept in PREFIX_BY_DEPARTMENT and student_dept != course_dept:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Cannot enroll a {student_dept} student in a {course_dept} course. "
+                "Students can only enroll in subjects of their own department."
+            ),
+        )
 
     exists = (
         db.query(Enrollment)

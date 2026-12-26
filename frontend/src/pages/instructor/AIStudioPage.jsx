@@ -22,7 +22,6 @@ const STATUS_BADGE = {
 export default function AIStudioPage() {
   const [searchParams] = useSearchParams();
   const [assessments, setAssessments] = useState([]);
-  const [topics, setTopics] = useState([]);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState(
     searchParams.get('assessment') ? Number(searchParams.get('assessment')) : ''
   );
@@ -30,7 +29,6 @@ export default function AIStudioPage() {
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [genForm, setGenForm] = useState({
-    topic: '',
     difficulty: 'medium',
     count: 3,
     marks_per_question: 2,
@@ -101,30 +99,6 @@ export default function AIStudioPage() {
     loadQuestions();
   }, [loadQuestions]);
 
-  useEffect(() => {
-    if (!activeAssessment) {
-      setTopics([]);
-      return;
-    }
-    let cancelled = false;
-    setTopics([]);
-    api
-      .get(`/assessments/ai-topics?assessment_id=${activeAssessment.id}`)
-      .then((data) => {
-        if (cancelled) return;
-        const list = data.topics || [];
-        setTopics(list);
-        // Each target assessment has its own topic focus list; reset to its first topic.
-        setGenForm((prev) => ({ ...prev, topic: list[0] || '' }));
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeAssessment]);
-
   async function handleGenerate(e) {
     e.preventDefault();
     if (!activeAssessment) return;
@@ -134,7 +108,6 @@ export default function AIStudioPage() {
     try {
       const res = await api.post('/assessments/ai-generate', {
         assessment_id: activeAssessment.id,
-        topic: genForm.topic || undefined,
         difficulty: genForm.difficulty,
         count: Number(genForm.count),
         marks_per_question: Number(genForm.marks_per_question),
@@ -268,7 +241,7 @@ export default function AIStudioPage() {
     <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden lg:h-[calc(100vh-4rem)]">
       <PageHeader
         title="AI Question Studio"
-        subtitle="Generate AI questions for your selected assessment."
+        subtitle="Generate fresh AI questions from the selected assessment's subject."
         actions={
           activeAssessment && (
             <>
@@ -316,23 +289,6 @@ export default function AIStudioPage() {
                   {assessments.map((a) => (
                     <option key={a.id} value={a.id}>
                       [{a.course_code}] {a.title} ({a.status})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="label-text">Topic Focus</label>
-                <select
-                  className="input-field"
-                  value={genForm.topic}
-                  onChange={(e) => setGenForm({ ...genForm, topic: e.target.value })}
-                  disabled={!topics.length}
-                >
-                  {topics.length === 0 && <option value="">No topics for this assessment</option>}
-                  {topics.map((topic) => (
-                    <option key={topic} value={topic}>
-                      {topic}
                     </option>
                   ))}
                 </select>
@@ -393,7 +349,7 @@ export default function AIStudioPage() {
                 {generating ? 'Generating questions...' : 'Generate AI Questions'}
               </button>
               <p className="text-[11px] leading-snug text-slate-500">
-                AI questions start as <strong>Pending</strong>. Approve or reject them before publishing.
+                The generative AI agent uses only the selected subject and never repeats a question. Every run creates new questions and new answer orders. AI questions start as <strong>Pending</strong>. Approve or reject them before publishing.
               </p>
             </form>
           </div>

@@ -12,6 +12,26 @@ const EMPTY_COURSE = {
   instructor_id: '',
 };
 
+const DEPARTMENT_PREFIXES = {
+  CS: 'Computer Science',
+  IT: 'Information Technology',
+  DS: 'Data Science',
+};
+
+function courseDepartment(course, instructors) {
+  if (!course) return null;
+  const prefix = (course.code || '').trim().toUpperCase().slice(0, 2);
+  if (DEPARTMENT_PREFIXES[prefix]) return DEPARTMENT_PREFIXES[prefix];
+  const inst = instructors.find((i) => i.id === course.instructor_id);
+  return inst && Object.values(DEPARTMENT_PREFIXES).includes(inst.department) ? inst.department : null;
+}
+
+function studentMatchesCourse(student, course, instructors) {
+  const dept = courseDepartment(course, instructors);
+  if (!dept || !student.department) return true;
+  return student.department === dept;
+}
+
 export default function AdminCourses() {
   const [courses, setCourses] = useState([]);
   const [instructors, setInstructors] = useState([]);
@@ -108,7 +128,9 @@ export default function AdminCourses() {
     try {
       const list = await api.get(`/courses/${c.id}/students`);
       setEnrolledList(list);
-      const unenrolled = students.find((s) => !list.some((e) => e.id === s.id));
+      const unenrolled = students.find(
+        (s) => !list.some((e) => e.id === s.id) && studentMatchesCourse(s, c, instructors)
+      );
       setSelectedStudentId(unenrolled?.id || '');
     } catch (err) {
       setError(err.message);
@@ -121,7 +143,9 @@ export default function AdminCourses() {
       await api.post(`/courses/${activeCourse.id}/enroll`, { student_id: Number(selectedStudentId) });
       const list = await api.get(`/courses/${activeCourse.id}/students`);
       setEnrolledList(list);
-      const next = students.find((s) => !list.some((e) => e.id === s.id));
+      const next = students.find(
+        (s) => !list.some((e) => e.id === s.id) && studentMatchesCourse(s, activeCourse, instructors)
+      );
       setSelectedStudentId(next?.id || '');
       load();
     } catch (err) {
@@ -140,7 +164,9 @@ export default function AdminCourses() {
     }
   }
 
-  const availableToEnroll = students.filter((s) => !enrolledList.some((e) => e.id === s.id));
+  const availableToEnroll = students.filter(
+    (s) => !enrolledList.some((e) => e.id === s.id) && studentMatchesCourse(s, activeCourse, instructors)
+  );
 
   return (
     <div>
@@ -267,7 +293,7 @@ export default function AdminCourses() {
         open={enrollModal}
         onClose={() => setEnrollModal(false)}
         title={`Enrollments — ${activeCourse?.code || ''}`}
-        subtitle="Only enrolled students can see this course."
+        subtitle="Only enrolled students from the course department can see this course."
       >
         <div className="flex gap-2 mb-5">
           <select
@@ -277,7 +303,7 @@ export default function AdminCourses() {
             disabled={availableToEnroll.length === 0}
           >
             {availableToEnroll.length === 0 ? (
-              <option value="">All students are enrolled</option>
+              <option value="">No students from this department available</option>
             ) : (
               availableToEnroll.map((s) => (
                 <option key={s.id} value={s.id}>

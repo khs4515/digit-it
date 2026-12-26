@@ -310,12 +310,284 @@ DOMAIN_QUESTION_BANK: Dict[str, List[Dict[str, str]]] = {
             "explanation": "L2 penalizes large weight magnitudes smoothly via lambda * sum(w_i^2), encouraging smaller distributed weights.",
         },
     ],
+    "networking": [
+        {
+            "difficulty": "easy",
+            "question_text": "Which OSI model layer is responsible for logical addressing and routing of packets between networks?",
+            "option_a": "Data Link Layer",
+            "option_b": "Network Layer",
+            "option_c": "Transport Layer",
+            "option_d": "Session Layer",
+            "correct_option": "B",
+            "explanation": "Layer 3 (Network) handles logical addressing such as IP and determines paths between networks.",
+        },
+        {
+            "difficulty": "easy",
+            "question_text": "Which transport protocol provides reliable, ordered delivery using acknowledgements and retransmission?",
+            "option_a": "UDP",
+            "option_b": "ICMP",
+            "option_c": "TCP",
+            "option_d": "ARP",
+            "correct_option": "C",
+            "explanation": "TCP uses sequence numbers, acknowledgements, and retransmission to guarantee ordered and reliable delivery.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "How many usable host addresses are in an IPv4 /26 subnet?",
+            "option_a": "30",
+            "option_b": "62",
+            "option_c": "64",
+            "option_d": "126",
+            "correct_option": "B",
+            "explanation": "A /26 subnet has 64 addresses; removing network and broadcast addresses leaves 62 usable hosts.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "What is the main role of DNS in computer networks?",
+            "option_a": "Assign IP addresses to hosts automatically",
+            "option_b": "Translate human-readable domain names into IP addresses",
+            "option_c": "Encrypt traffic between routers",
+            "option_d": "Detect duplicate MAC addresses on a LAN",
+            "correct_option": "B",
+            "explanation": "DNS resolves domain names such as example.com into the IP addresses used for routing.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "Why does a Layer 2 switch limit broadcast traffic while a router limits it further?",
+            "option_a": "Switches forward broadcasts to all ports in the VLAN; routers do not forward broadcasts by default",
+            "option_b": "Switches discard all broadcasts immediately",
+            "option_c": "Routers convert broadcasts into multicast packets",
+            "option_d": "Switches use IP addresses to filter broadcasts",
+            "correct_option": "A",
+            "explanation": "Broadcast domains end at VLANs and routed interfaces; switches flood broadcasts within a VLAN, while routers isolate broadcast domains.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "What is the key difference between hop-by-hop routing with RIP and link-state routing with OSPF?",
+            "option_a": "RIP uses a full topology map while OSPF uses only neighbor counts",
+            "option_b": "OSPF builds a full topology map and runs Dijkstra, while RIP uses distance-vector updates based on hop count",
+            "option_c": "RIP supports larger networks than OSPF by default",
+            "option_d": "Both protocols avoid exchanging routing information",
+            "correct_option": "B",
+            "explanation": "OSPF is a link-state protocol that floods link information and computes shortest paths with Dijkstra; RIP is a distance-vector protocol limited to 15 hops.",
+        },
+    ],
+    "cyber security": [
+        {
+            "difficulty": "easy",
+            "question_text": "Which element of the CIA triad ensures that data is not modified without authorization?",
+            "option_a": "Confidentiality",
+            "option_b": "Integrity",
+            "option_c": "Availability",
+            "option_d": "Non-repudiation",
+            "correct_option": "B",
+            "explanation": "Integrity protects data from unauthorized changes and guarantees that it is accurate and complete.",
+        },
+        {
+            "difficulty": "easy",
+            "question_text": "Which security control protects against SQL injection in a web application?",
+            "option_a": "Parameterized queries (prepared statements)",
+            "option_b": "Client-side JavaScript validation only",
+            "option_c": "Hiding the database server name",
+            "option_d": "Increasing the session timeout",
+            "correct_option": "A",
+            "explanation": "Parameterized queries separate SQL code from user data, which prevents injected input from changing the query logic.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Why is a slow salted password hash such as bcrypt preferred over SHA-256 for storing passwords?",
+            "option_a": "bcrypt produces shorter output",
+            "option_b": "bcrypt is reversible for administrators",
+            "option_c": "bcrypt is intentionally slow and adds a unique salt per password, which makes brute-force and rainbow-table attacks harder",
+            "option_d": "SHA-256 is not allowed for any integrity checks",
+            "correct_option": "C",
+            "explanation": "A unique salt prevents precomputed rainbow tables, and a tunable work factor makes offline guessing expensive for attackers.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Which security measure best reduces the impact of a stored XSS vulnerability?",
+            "option_a": "Storing plain-text passwords",
+            "option_b": "Escaping output and applying a strict Content Security Policy",
+            "option_c": "Sharing session cookies across all domains",
+            "option_d": "Disabling HTTPS to speed up rendering",
+            "correct_option": "B",
+            "explanation": "Output encoding stops script injection, and a strict CSP limits what injected scripts can execute.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "In the OWASP Top 10, what does a broken access control flaw typically allow an attacker to do?",
+            "option_a": "Access resources or actions beyond their intended permissions",
+            "option_b": "Only read public static files",
+            "option_c": "Improve application performance",
+            "option_d": "Automatically patch vulnerable libraries",
+            "correct_option": "A",
+            "explanation": "Broken access control lets users act outside their permissions, for example by changing an object ID or calling admin functions without proper checks.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "What is the main purpose of a digital signature on a message?",
+            "option_a": "To encrypt the message body for confidentiality",
+            "option_b": "To prove authenticity and integrity using the sender's private key",
+            "option_c": "To compress the message before sending",
+            "option_d": "To hide the sender's identity",
+            "correct_option": "B",
+            "explanation": "A digital signature verifies the signer's identity and proves the message was not altered after signing.",
+        },
+    ],
+    "visualization": [
+        {
+            "difficulty": "easy",
+            "question_text": "Which chart type best shows the trend of a metric over continuous time?",
+            "option_a": "Line chart",
+            "option_b": "Pie chart",
+            "option_c": "Treemap",
+            "option_d": "Radar chart",
+            "correct_option": "A",
+            "explanation": "A line chart places time on the horizontal axis, which makes trends and changes easy to read.",
+        },
+        {
+            "difficulty": "easy",
+            "question_text": "Which chart should you use to compare parts of a whole across only a few categories?",
+            "option_a": "Donut or pie chart",
+            "option_b": "Scatter plot",
+            "option_c": "Histogram",
+            "option_d": "Gantt chart",
+            "correct_option": "A",
+            "explanation": "Pie and donut charts show part-to-whole proportions clearly when categories are few.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Why must a bar chart of counts start its value axis at zero?",
+            "option_a": "It is only a style preference with no effect",
+            "option_b": "Truncating the axis distorts the visual ratio between bar lengths and exaggerates differences",
+            "option_c": "It makes the chart render faster",
+            "option_d": "It prevents labels from overlapping",
+            "correct_option": "B",
+            "explanation": "Bar length encodes value, so a non-zero baseline exaggerates differences and misleads readers.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Which visual encoding is the most accurate for quantitative comparison?",
+            "option_a": "Color hue",
+            "option_b": "Position on a common scale",
+            "option_c": "Area of a decorative icon",
+            "option_d": "3D perspective depth",
+            "correct_option": "B",
+            "explanation": "Position on a shared axis gives the most accurate reading, while color and area are better for grouping or ranking.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "A dashboard shows a dual y-axis chart. Why is this often flagged as misleading?",
+            "option_a": "It always uses too many colors",
+            "option_b": "The independent axis scales can be adjusted to imply or hide correlations between series",
+            "option_c": "Dual axes are not supported by charting tools",
+            "option_d": "It removes the need for a legend",
+            "correct_option": "B",
+            "explanation": "Because each series uses its own scale, choosing axis limits can create a false impression of relationship.",
+        },
+    ],
+    "transactions": [
+        {
+            "difficulty": "easy",
+            "question_text": "Which property of ACID ensures that a transaction is applied completely or not at all?",
+            "option_a": "Atomicity",
+            "option_b": "Consistency",
+            "option_c": "Isolation",
+            "option_d": "Durability",
+            "correct_option": "A",
+            "explanation": "Atomicity treats all statements in a transaction as one unit: either all succeed or all are rolled back.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "What is a deadlock in database transactions?",
+            "option_a": "Two transactions each hold a lock the other needs and wait for each other forever",
+            "option_b": "A transaction that commits too quickly",
+            "option_c": "A query that returns too many rows",
+            "option_d": "A backup that runs during normal traffic",
+            "correct_option": "A",
+            "explanation": "In a deadlock, each transaction holds a resource and waits for a resource held by the other, so neither can proceed without intervention.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "What does the COMMIT statement do in a database transaction?",
+            "option_a": "Undoes all changes made in the transaction",
+            "option_b": "Permanently saves all changes made in the transaction",
+            "option_c": "Deletes the transaction log",
+            "option_d": "Starts a new transaction automatically",
+            "correct_option": "B",
+            "explanation": "COMMIT makes the transaction's changes durable and visible to other sessions.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "Which isolation level can still experience phantom reads?",
+            "option_a": "SERIALIZABLE",
+            "option_b": "REPEATABLE READ in standard SQL",
+            "option_c": "Snapshot isolation always prevents all anomalies",
+            "option_d": "None of the isolation levels",
+            "correct_option": "B",
+            "explanation": "In standard SQL, REPEATABLE READ prevents non-repeatable reads but can still allow new rows (phantoms) to appear in range queries.",
+        },
+    ],
+    "authentication": [
+        {
+            "difficulty": "easy",
+            "question_text": "What is the main purpose of a JSON Web Token (JWT) in an API?",
+            "option_a": "To store database tables",
+            "option_b": "To carry signed user claims for stateless authentication",
+            "option_c": "To compress images in responses",
+            "option_d": "To replace HTTPS certificates",
+            "correct_option": "B",
+            "explanation": "A JWT is a signed token that carries claims such as user ID and role so the server can verify requests without a server session lookup.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Why should access tokens be short-lived with refresh tokens used for renewal?",
+            "option_a": "To reduce the damage if an access token is stolen",
+            "option_b": "Because JWTs cannot be signed",
+            "option_c": "To make login slower",
+            "option_d": "To avoid using HTTPS",
+            "correct_option": "A",
+            "explanation": "A short expiry limits the window in which a stolen access token can be used; refresh tokens can be revoked.",
+        },
+        {
+            "difficulty": "medium",
+            "question_text": "Which attack does multi-factor authentication primarily reduce?",
+            "option_a": "Account takeover after a password is leaked or guessed",
+            "option_b": "Cross-site scripting in the frontend",
+            "option_c": "SQL injection in search fields",
+            "option_d": "Denial of service on the network",
+            "correct_option": "A",
+            "explanation": "MFA requires a second factor beyond the password, so knowing or guessing the password alone is not enough to sign in.",
+        },
+        {
+            "difficulty": "hard",
+            "question_text": "Why must a JWT secret key be kept private on the server?",
+            "option_a": "Anyone with the key can forge valid tokens for any user",
+            "option_b": "The key is only used for logging",
+            "option_c": "Tokens are encrypted with it and cannot be read without it",
+            "option_d": "The key is public by design",
+            "correct_option": "A",
+            "explanation": "HMAC-signed tokens are verified with the secret key; exposing it lets an attacker sign tokens with arbitrary claims.",
+        },
+    ],
 }
 
 SUBJECT_TOPICS = [
     (
         ("database", "dbms", "sql", "relational"),
         ["SQL", "Normalization", "Transactions", "Indexing", "ER Modeling", "ACID & Isolation"],
+    ),
+    (
+        ("networking", "computer networks", "tcp/ip", "subnetting"),
+        ["Networking", "OSI Model", "TCP/IP", "DNS", "IPv4 & Subnetting", "Routing & Switching"],
+    ),
+    (
+        ("cyber", "security fundamentals", "information security"),
+        ["Cyber Security", "CIA Triad", "OWASP Top 10", "Encryption & Hashing", "Web Application Security", "Network Security"],
+    ),
+    (
+        ("visualization", "dashboard", "data viz"),
+        ["Visualization", "Chart Selection", "Visual Encoding", "Dashboard Design", "Data Storytelling", "Misleading Graphs"],
     ),
     (
         ("web", "full-stack", "react", "frontend", "api", "javascript"),
@@ -577,25 +849,164 @@ def _build_generic_topic_questions(topic: str, difficulty: str, needed: int) -> 
     return templates[:needed]
 
 
+SUBJECT_BANK_KEYS = [
+    (("database", "dbms", "sql", "relational"), ["sql", "normalization", "transactions"]),
+    (("networking", "computer networks", "tcp/ip", "subnetting"), ["networking"]),
+    (("cyber", "security fundamentals", "information security"), ["cyber security", "authentication"]),
+    (("visualization", "dashboard", "data viz"), ["visualization"]),
+    (("web", "full-stack", "react", "frontend", "api", "javascript"), ["react", "authentication"]),
+    (("data structures", "algorithm", "dsa"), ["algorithms", "data structures"]),
+    (("machine learning", "data science", "deep learning", "artificial intelligence"), ["machine learning"]),
+]
+
+QUESTION_STEM_VARIANTS = [
+    "{question}",
+    "In {subject}: {question}",
+    "Subject focus ({subject}) - {question}",
+    "{question} Choose the best answer for {subject}.",
+    "{subject} check: {question}",
+]
+
+
+def normalize_question_text(text: str) -> str:
+    """Normalize question text so repeats are detected across wording noise."""
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def _resolve_subject(course_title: str, course_code: str = "", topic: str = "") -> Tuple[str, List[str]]:
+    """Return (subject label, allowed bank keys) for the selected subject only."""
+    haystack = f"{course_title} {course_code}".lower()
+    label = (course_title or topic or "General Subject").strip()
+    bank_keys: List[str] = []
+    for keywords, keys in SUBJECT_BANK_KEYS:
+        if any(k in haystack for k in keywords):
+            bank_keys.extend(keys)
+    if not bank_keys:
+        topic_haystack = (topic or "").lower()
+        for keywords, keys in SUBJECT_BANK_KEYS:
+            if any(k in topic_haystack for k in keywords):
+                bank_keys.extend(keys)
+                break
+    if not bank_keys:
+        for bank_key in DOMAIN_QUESTION_BANK:
+            if bank_key in haystack or bank_key in (topic or "").lower():
+                bank_keys.append(bank_key)
+    unique_keys: List[str] = []
+    for key in bank_keys:
+        if key in DOMAIN_QUESTION_BANK and key not in unique_keys:
+            unique_keys.append(key)
+    return label, unique_keys
+
+
+def _shuffle_options(q: Dict[str, str]) -> Dict[str, str]:
+    """Regenerate option order and the correct answer letter on every call."""
+    labels = ["A", "B", "C", "D"]
+    options = [q.get(f"option_{label.lower()}", "") for label in labels]
+    correct_label = q.get("correct_option", "A")
+    if correct_label not in labels:
+        correct_label = "A"
+    correct_value = options[labels.index(correct_label)]
+    order = [0, 1, 2, 3]
+    random.shuffle(order)
+    shuffled = [options[i] for i in order]
+    new_q = dict(q)
+    for label, value in zip(labels, shuffled):
+        new_q[f"option_{label.lower()}"] = value
+    new_q["correct_option"] = labels[shuffled.index(correct_value)] if correct_value in shuffled else "A"
+    return new_q
+
+
+def _build_builtin_questions(
+    clean_topic: str,
+    clean_diff: str,
+    needed: int,
+    subject_label: str,
+    bank_keys: List[str],
+    material_text: str,
+    blocked_norms: set,
+) -> List[Dict[str, str]]:
+    """Generative built-in agent: builds fresh, non-repeating questions for one subject."""
+    results: List[Dict[str, str]] = []
+    chosen = set(blocked_norms)
+    base_questions: List[Dict[str, str]] = []
+
+    if material_text and len(material_text.strip()) >= 40:
+        base_questions.extend(
+            _extract_material_questions(material_text, subject_label or clean_topic, clean_diff, max(needed * 2, 4))
+        )
+    for key in bank_keys:
+        base_questions.extend(DOMAIN_QUESTION_BANK.get(key, []))
+
+    exact = [q for q in base_questions if q.get("difficulty") == clean_diff]
+    others = [q for q in base_questions if q.get("difficulty") != clean_diff]
+    random.shuffle(exact)
+    random.shuffle(others)
+    ordered = exact + others
+    scope = subject_label or clean_topic
+
+    for template in QUESTION_STEM_VARIANTS:
+        for q in ordered:
+            if len(results) >= needed:
+                return results
+            text = template.format(subject=scope, question=q["question_text"])
+            norm = normalize_question_text(text)
+            if norm in chosen:
+                continue
+            variant = dict(q)
+            variant["question_text"] = text
+            variant = _shuffle_options(variant)
+            chosen.add(norm)
+            results.append(variant)
+
+    if len(results) < needed:
+        generic = _build_generic_topic_questions(scope, clean_diff, max(needed * 2, 5))
+        for template in QUESTION_STEM_VARIANTS:
+            for q in generic:
+                if len(results) >= needed:
+                    return results
+                text = template.format(subject=scope, question=q["question_text"])
+                norm = normalize_question_text(text)
+                if norm in chosen:
+                    continue
+                variant = dict(q)
+                variant["question_text"] = text
+                variant = _shuffle_options(variant)
+                chosen.add(norm)
+                results.append(variant)
+
+    return results
+
+
 async def _generate_with_gemini(
     topic: str,
     difficulty: str,
     count: int,
     material_text: str,
     course_title: str,
+    subject: str = "",
+    existing_questions: Optional[List[str]] = None,
 ) -> Optional[List[Dict[str, str]]]:
     """Call Google Gemini API if GEMINI_API_KEY is configured."""
     if not settings.GEMINI_API_KEY:
         return None
 
     context_block = f"\nLearning Material Context:\n{material_text[:6000]}\n" if material_text else ""
+    avoid_block = ""
+    if existing_questions:
+        avoid_block = (
+            "\nQuestions that already exist. NEVER repeat or closely copy them:\n"
+            + "\n".join(f"- {q}" for q in existing_questions[:80])
+            + "\n"
+        )
     prompt = (
         f"You are an expert university instructor creating multiple-choice assessment questions.\n"
+        f"Selected subject (use ONLY this subject): {subject or course_title}\n"
         f"Course: {course_title}\n"
-        f"Topic: {topic}\n"
+        f"Topic area within the subject: {topic}\n"
         f"Difficulty: {difficulty}\n"
         f"Number of questions: {count}\n"
-        f"{context_block}\n"
+        f"{context_block}{avoid_block}\n"
+        f"Every question and every set of options must be completely new and different from the existing list above.\n"
         f"Return ONLY a valid JSON array (no markdown fences) where each item has exactly these keys:\n"
         f'{{"question_text": "...", "option_a": "...", "option_b": "...", "option_c": "...", '
         f'"option_d": "...", "correct_option": "A"|"B"|"C"|"D", "explanation": "...", "difficulty": "{difficulty}"}}\n'
@@ -608,7 +1019,7 @@ async def _generate_with_gemini(
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.95, "responseMimeType": "application/json"},
     }
 
     try:
@@ -655,61 +1066,256 @@ async def generate_mcq_questions(
     count: int,
     course_title: str = "",
     material_text: str = "",
+    existing_questions: Optional[List[str]] = None,
 ) -> Tuple[List[Dict[str, str]], str]:
     """Generate MCQ drafts. Returns (questions_list, source_label)."""
     clean_topic = (topic or "Core Concepts").strip()
     clean_diff = difficulty if difficulty in {"easy", "medium", "hard"} else "medium"
     target_count = max(1, min(15, count))
+    existing_norm = {
+        normalize_question_text(t)
+        for t in (existing_questions or [])
+        if isinstance(t, str) and t.strip()
+    }
+    subject_label, bank_keys = _resolve_subject(course_title, "", clean_topic)
+    scope = course_title.strip() or subject_label
 
-    # 1. Try live Gemini API if configured
+    # 1. Generative AI agent with Gemini when a key is configured
     gemini_results = await _generate_with_gemini(
         topic=clean_topic,
         difficulty=clean_diff,
         count=target_count,
         material_text=material_text,
         course_title=course_title,
+        subject=scope,
+        existing_questions=sorted(existing_norm),
     )
-    if gemini_results:
-        return gemini_results, f"Gemini AI ({settings.GEMINI_MODEL})"
 
-    # 2. Built-in NLP + Curated Domain Engine (Zero API key required!)
     results: List[Dict[str, str]] = []
-
-    # 2a. First extract grounded questions directly from provided learning material
-    if material_text and len(material_text.strip()) >= 40:
-        material_qs = _extract_material_questions(material_text, clean_topic, clean_diff, target_count)
-        results.extend(material_qs)
-
-    # 2b. Match curated domain bank by topic/course keywords
-    if len(results) < target_count:
-        search_key = f"{clean_topic} {course_title}".lower()
-        matched_bank: List[Dict[str, str]] = []
-        for bank_key, bank_items in DOMAIN_QUESTION_BANK.items():
-            if bank_key in search_key or any(tok in search_key for tok in bank_key.split()):
-                matched_bank.extend(bank_items)
-
-        # Prefer matching difficulty first, then fill with other difficulties
-        exact_diff = [q for q in matched_bank if q["difficulty"] == clean_diff]
-        other_diff = [q for q in matched_bank if q["difficulty"] != clean_diff]
-        random.shuffle(exact_diff)
-        random.shuffle(other_diff)
-
-        existing_texts = {r["question_text"] for r in results}
-        for q in exact_diff + other_diff:
+    chosen = set(existing_norm)
+    if gemini_results:
+        for q in gemini_results:
             if len(results) >= target_count:
                 break
-            if q["question_text"] not in existing_texts:
-                results.append(q)
-                existing_texts.add(q["question_text"])
+            norm = normalize_question_text(q["question_text"])
+            if norm in chosen:
+                continue
+            chosen.add(norm)
+            results.append(_shuffle_options(q))
 
-    # 2c. Fill any remaining slots with synthesized topic-adapted conceptual questions
+    # 2. Built-in generative agent (zero API key required), subject-scoped and non-repeating
     if len(results) < target_count:
-        generic_qs = _build_generic_topic_questions(clean_topic, clean_diff, target_count - len(results))
-        results.extend(generic_qs)
+        results.extend(
+            _build_builtin_questions(
+                clean_topic=clean_topic,
+                clean_diff=clean_diff,
+                needed=target_count - len(results),
+                subject_label=scope,
+                bank_keys=bank_keys,
+                material_text=material_text,
+                blocked_norms=chosen,
+            )
+        )
 
-    source_label = (
-        "Built-in NLP Engine (Material-Grounded)"
-        if material_text and len(material_text.strip()) >= 40
-        else "Built-in NLP Engine (Topic Bank)"
-    )
+    if gemini_results:
+        source_label = f"ScholarPulse Generative AI Agent (Gemini {settings.GEMINI_MODEL})"
+    else:
+        source_label = "ScholarPulse Generative AI Agent (Built-in)"
     return results[:target_count], source_label
+
+
+def _builtin_attempt_evaluation(
+    assessment_title: str,
+    course_title: str,
+    student_name: str,
+    percentage: float,
+    passed: bool,
+    passing_percentage: float,
+    topic_breakdown: List[dict],
+    question_review: List[dict],
+) -> Dict[str, Any]:
+    total = len(question_review)
+    correct = sum(1 for q in question_review if q.get("is_correct"))
+    strengths: List[str] = []
+    focus_areas: List[str] = []
+    study_plan: List[str] = []
+
+    for t in topic_breakdown:
+        pct = float(t.get("percentage", 0.0))
+        if pct >= 70:
+            strengths.append(f"{t['topic']}: strong result at {pct}% ({t.get('correct_count', 0)}/{t.get('total_count', 0)} correct).")
+        elif pct < 50:
+            focus_areas.append(f"{t['topic']}: scored {pct}%, below the 50% pass line. Revise this topic first.")
+        else:
+            focus_areas.append(f"{t['topic']}: scored {pct}%. More practice will raise this result.")
+
+    if not strengths:
+        strengths.append(
+            f"You completed the assessment and answered {correct} of {total} questions correctly. "
+            "Your effort gives a clear base for the next study step."
+        )
+    if not focus_areas and percentage < 100.0:
+        focus_areas.append("Review the questions you missed to reach full marks.")
+    if not focus_areas and percentage >= 100.0:
+        focus_areas.append("No weak areas in this assessment. Keep the knowledge fresh with regular practice.")
+
+    for t in topic_breakdown:
+        if float(t.get("percentage", 0.0)) < 50:
+            study_plan.append(
+                f"Re-read the {course_title} materials for {t['topic']} and write a short summary. "
+                "Then solve 5 practice questions on this topic."
+            )
+    study_plan.append("Review the explanation for every incorrect answer below and note the correct concept.")
+    study_plan.append("Retake a fresh practice set on the same subject after one review session.")
+    if len(study_plan) > 4:
+        study_plan = study_plan[:4]
+
+    if passed:
+        summary = (
+            f"{student_name} passed {assessment_title} in {course_title} with {percentage}% "
+            f"({correct}/{total} correct), above the {passing_percentage}% pass mark."
+        )
+    else:
+        summary = (
+            f"{student_name} scored {percentage}% on {assessment_title} in {course_title} "
+            f"({correct}/{total} correct), below the {passing_percentage}% pass mark. "
+            "Use the plan below to close the weak topics."
+        )
+
+    feedback: List[dict] = []
+    for q in question_review:
+        explanation = q.get("explanation") or ""
+        if q.get("is_correct"):
+            text = f"Correct. {explanation}".strip()
+        elif not q.get("selected_option"):
+            text = (
+                f"No answer selected. The correct answer is {q.get('correct_option')}. {explanation}"
+            ).strip()
+        else:
+            correct_text = q.get(f"option_{str(q.get('correct_option', 'A')).lower()}", "")
+            text = (
+                f"You chose {q.get('selected_option')}. The correct answer is {q.get('correct_option')} "
+                f"({correct_text}). {explanation}"
+            ).strip()
+        feedback.append({
+            "question_id": q.get("question_id"),
+            "topic": q.get("topic"),
+            "is_correct": bool(q.get("is_correct")),
+            "feedback": text,
+        })
+
+    return {
+        "summary": summary,
+        "strengths": strengths,
+        "focus_areas": focus_areas,
+        "study_plan": study_plan,
+        "question_feedback": feedback,
+        "ai_source": "ScholarPulse Generative AI Agent (Built-in)",
+    }
+
+
+def _evaluate_with_gemini(
+    assessment_title: str,
+    course_title: str,
+    student_name: str,
+    percentage: float,
+    passed: bool,
+    passing_percentage: float,
+    topic_breakdown: List[dict],
+    question_review: List[dict],
+) -> Optional[Dict[str, Any]]:
+    if not settings.GEMINI_API_KEY:
+        return None
+    data = {
+        "assessment": assessment_title,
+        "subject": course_title,
+        "student": student_name,
+        "percentage": percentage,
+        "passed": passed,
+        "passing_percentage": passing_percentage,
+        "topics": [
+            {"topic": t.get("topic"), "percentage": t.get("percentage"), "correct": t.get("correct_count"), "total": t.get("total_count")}
+            for t in topic_breakdown
+        ],
+        "questions": [
+            {
+                "question_id": q.get("question_id"),
+                "topic": q.get("topic"),
+                "question_text": q.get("question_text"),
+                "selected_option": q.get("selected_option"),
+                "correct_option": q.get("correct_option"),
+                "is_correct": q.get("is_correct"),
+            }
+            for q in question_review
+        ],
+    }
+    prompt = (
+        "You are an academic assessment evaluation agent. Evaluate this student result.\n"
+        f"Data: {json.dumps(data)}\n"
+        "Return ONLY a valid JSON object with keys: summary (string), strengths (array of strings), "
+        "focus_areas (array of strings), study_plan (array of strings), "
+        "question_feedback (array of {question_id, feedback}).\n"
+        "Be specific, encouraging, and accurate. Use the selected subject only."
+    )
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.GEMINI_MODEL}:generateContent?key={settings.GEMINI_API_KEY}"
+    )
+    try:
+        resp = httpx.post(
+            url,
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.5, "responseMimeType": "application/json"},
+            },
+            timeout=25.0,
+        )
+        if resp.status_code != 200:
+            return None
+        raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+        parsed = json.loads(raw)
+        if not isinstance(parsed, dict) or not parsed.get("summary"):
+            return None
+        return {
+            "summary": str(parsed.get("summary", "")).strip(),
+            "strengths": [str(x) for x in parsed.get("strengths", []) if str(x).strip()][:8],
+            "focus_areas": [str(x) for x in parsed.get("focus_areas", []) if str(x).strip()][:8],
+            "study_plan": [str(x) for x in parsed.get("study_plan", []) if str(x).strip()][:8],
+            "question_feedback": [
+                {
+                    "question_id": item.get("question_id"),
+                    "topic": None,
+                    "is_correct": None,
+                    "feedback": str(item.get("feedback", "")).strip(),
+                }
+                for item in parsed.get("question_feedback", [])
+                if isinstance(item, dict) and str(item.get("feedback", "")).strip()
+            ],
+            "ai_source": f"ScholarPulse Generative AI Agent (Gemini {settings.GEMINI_MODEL})",
+        }
+    except Exception:
+        return None
+
+
+def evaluate_attempt(
+    assessment_title: str,
+    course_title: str,
+    student_name: str,
+    percentage: float,
+    passed: bool,
+    passing_percentage: float,
+    topic_breakdown: List[dict],
+    question_review: List[dict],
+) -> Dict[str, Any]:
+    """Generative AI evaluation agent for a graded attempt. Works with or without an API key."""
+    gemini = _evaluate_with_gemini(
+        assessment_title, course_title, student_name, percentage, passed,
+        passing_percentage, topic_breakdown, question_review,
+    )
+    if gemini:
+        return gemini
+    return _builtin_attempt_evaluation(
+        assessment_title, course_title, student_name, percentage, passed,
+        passing_percentage, topic_breakdown, question_review,
+    )

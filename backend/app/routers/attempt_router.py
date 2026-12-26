@@ -8,9 +8,11 @@
 """
 from datetime import timedelta
 from typing import Dict, List
+import json
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from app.ai_service import evaluate_attempt
 from app.analytics_service import sync_student_recommendations
 from app.auth import get_current_user, require_roles, verify_course_access
 from app.database import get_db
@@ -19,6 +21,7 @@ from app.models import (
     Assessment,
     AssessmentAttempt,
     AttemptAnswer,
+    AttemptEvaluation,
     Course,
     Question,
     User,
@@ -438,6 +441,7 @@ def get_attempt_result(
             "message": "Your submission is recorded safely. Scores, topic breakdown, and correct answers remain hidden until your instructor releases results.",
             "topic_breakdown": [],
             "questions": [],
+            "ai_evaluation": None,
         }
 
     approved_qs = (
@@ -498,6 +502,45 @@ def get_attempt_result(
         })
     topic_breakdown.sort(key=lambda x: x["percentage"])
 
+    # Generative AI evaluation agent: create once per attempt and reuse it.
+    evaluation = (
+        db.query(AttemptEvaluation)
+        .filter(AttemptEvaluation.attempt_id == attempt.id)
+        .first()
+    )
+    if not evaluation:
+        agent_output = evaluate_attempt(
+            assessment_title=assessment.title,
+            course_title=course.title,
+            student_name=student.full_name,
+            percentage=attempt.percentage,
+            passed=bool(attempt.passed),
+            passing_percentage=assessment.passing_percentage,
+            topic_breakdown=topic_breakdown,
+            question_review=question_review,
+        )
+        evaluation = AttemptEvaluation(
+            attempt_id=attempt.id,
+            summary=agent_output["summary"],
+            strengths=json.dumps(agent_output.get("strengths", [])),
+            focus_areas=json.dumps(agent_output.get("focus_areas", [])),
+            study_plan=json.dumps(agent_output.get("study_plan", [])),
+            question_feedback=json.dumps(agent_output.get("question_feedback", [])),
+            ai_source=agent_output.get("ai_source"),
+        )
+        db.add(evaluation)
+        db.commit()
+        db.refresh(evaluation)
+
+    ai_evaluation = {
+        "summary": evaluation.summary,
+        "strengths": json.loads(evaluation.strengths or "[]"),
+        "focus_areas": json.loads(evaluation.focus_areas or "[]"),
+        "study_plan": json.loads(evaluation.study_plan or "[]"),
+        "question_feedback": json.loads(evaluation.question_feedback or "[]"),
+        "ai_source": evaluation.ai_source,
+    }
+
     return {
         "attempt_id": attempt.id,
         "assessment_id": assessment.id,
@@ -517,4 +560,5 @@ def get_attempt_result(
         "passed": attempt.passed,
         "topic_breakdown": topic_breakdown,
         "questions": question_review,
+        "ai_evaluation": ai_evaluation,
     }

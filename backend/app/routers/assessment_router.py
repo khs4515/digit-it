@@ -476,22 +476,31 @@ async def generate_ai_questions_endpoint(
     course = verify_course_access(db, current_user, a.course_id)
 
     material_text = payload.custom_context or ""
-    topic = (payload.topic or "").strip()
-    if not topic:
-        existing_topics = [
-            t
-            for (t,) in db.query(Question.topic)
-            .filter(Question.assessment_id == a.id)
-            .distinct()
-            .all()
-        ]
-        assessment_topics = get_assessment_topics(
-            a.title,
-            a.description,
-            list(get_subject_topics(course.title, course.code)),
-            existing_topics,
+    material_id = None
+    if payload.material_id:
+        material = (
+            db.query(LearningMaterial)
+            .filter(LearningMaterial.id == payload.material_id, LearningMaterial.course_id == course.id)
+            .first()
         )
-        topic = assessment_topics[0] if assessment_topics else course.title
+        if material:
+            material_id = material.id
+            material_parts = [material_text, material.content_text or "", material.description or ""]
+            material_text = "\n".join(p for p in material_parts if p and p.strip())
+
+    # The generative agent uses ONLY the selected subject of this course.
+    subject_topics = get_subject_topics(course.title, course.code)
+    topic = (payload.topic or "").strip()
+    if not topic or topic not in subject_topics:
+        topic = subject_topics[0] if subject_topics else course.title
+
+    existing_questions = [
+        text
+        for (text,) in db.query(Question.question_text)
+        .filter(or_(Question.assessment_id == a.id, Question.course_id == course.id))
+        .all()
+        if text
+    ]
 
     drafts, source_label = await generate_mcq_questions(
         topic=topic,
@@ -499,6 +508,7 @@ async def generate_ai_questions_endpoint(
         count=payload.count,
         course_title=course.title,
         material_text=material_text,
+        existing_questions=existing_questions,
     )
 
     created: List[Question] = []
@@ -507,7 +517,7 @@ async def generate_ai_questions_endpoint(
         q = Question(
             assessment_id=a.id,
             course_id=course.id,
-            material_id=None,
+            material_id=material_id,
             topic=topic,
             difficulty=d["difficulty"],
             question_text=d["question_text"],
@@ -543,7 +553,7 @@ async def generate_ai_questions_endpoint(
         "source": source_label,
         "generated_count": len(created),
         "message": (
-            f"Generated {len(created)} draft question(s) using {source_label}. "
+            f"Generated {len(created)} new, non-repeating draft question(s) for {course.title} using {source_label}. "
             "Review and approve each question before publishing the assessment."
         ),
         "questions": [QuestionOut.model_validate(q) for q in created],

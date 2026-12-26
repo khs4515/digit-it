@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Compass, EyeOff, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Compass, EyeOff, Sparkles, XCircle } from 'lucide-react';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Alert, Badge, PageHeader, ProgressBar, Spinner } from '../../components/UI';
@@ -96,6 +96,59 @@ export default function ResultsPage() {
             </div>
           </div>
 
+          {/* AI Evaluation Agent */}
+          {data.ai_evaluation && (
+            <div className="card p-5 border-blue-100 bg-gradient-to-br from-blue-50/60 to-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                  <Sparkles className="h-4 w-4 text-blue-600" /> AI Evaluation Report
+                </h2>
+                {data.ai_evaluation.ai_source && (
+                  <Badge variant="navy">{data.ai_evaluation.ai_source}</Badge>
+                )}
+              </div>
+              <p className="text-sm leading-relaxed text-slate-700">{data.ai_evaluation.summary}</p>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                  <h3 className="text-sm font-bold text-emerald-800 mb-2">Strengths</h3>
+                  {(data.ai_evaluation.strengths || []).length === 0 ? (
+                    <p className="text-xs text-slate-600">No strengths listed.</p>
+                  ) : (
+                    <ul className="list-disc pl-4 space-y-1.5 text-xs text-slate-700">
+                      {(data.ai_evaluation.strengths || []).map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                  <h3 className="text-sm font-bold text-amber-800 mb-2">Focus Areas</h3>
+                  {(data.ai_evaluation.focus_areas || []).length === 0 ? (
+                    <p className="text-xs text-slate-600">No focus areas listed.</p>
+                  ) : (
+                    <ul className="list-disc pl-4 space-y-1.5 text-xs text-slate-700">
+                      {(data.ai_evaluation.focus_areas || []).map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              {(data.ai_evaluation.study_plan || []).length > 0 && (
+                <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <h3 className="text-sm font-bold text-slate-900 mb-2">Personal Study Plan</h3>
+                  <ol className="list-decimal pl-4 space-y-1.5 text-xs text-slate-700">
+                    {(data.ai_evaluation.study_plan || []).map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Topic Breakdown */}
           <div className="card p-5">
             <h2 className="text-base font-bold text-slate-900 mb-4">Topic-Wise Performance</h2>
@@ -153,6 +206,17 @@ export default function ResultsPage() {
                     <strong>Explanation:</strong> {q.explanation}
                   </p>
                 )}
+                {(() => {
+                  const fb = (data.ai_evaluation?.question_feedback || []).find(
+                    (item) => item.question_id === q.question_id
+                  );
+                  if (!fb?.feedback) return null;
+                  return (
+                    <p className="mt-2 rounded-lg bg-indigo-50/70 px-3 py-2 text-xs text-indigo-900 border border-indigo-100">
+                      <strong>AI Feedback:</strong> {fb.feedback}
+                    </p>
+                  );
+                })()}
               </div>
             ))}
           </div>

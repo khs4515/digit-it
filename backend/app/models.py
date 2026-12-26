@@ -257,3 +257,23 @@ class LearningRecommendation(Base):
     student = relationship("User", back_populates="recommendations")
     course = relationship("Course")
     material = relationship("LearningMaterial", foreign_keys=[recommended_material_id])
+
+
+class AttemptEvaluation(Base):
+    """Generative AI evaluation agent output for one graded attempt."""
+    __tablename__ = "attempt_evaluations"
+    __table_args__ = (
+        UniqueConstraint("attempt_id", name="uq_eval_attempt"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    attempt_id = Column(Integer, ForeignKey("assessment_attempts.id", ondelete="CASCADE"), nullable=False)
+    summary = Column(Text, nullable=False)
+    strengths = Column(Text, nullable=False, default="[]")
+    focus_areas = Column(Text, nullable=False, default="[]")
+    study_plan = Column(Text, nullable=False, default="[]")
+    question_feedback = Column(Text, nullable=False, default="[]")
+    ai_source = Column(String(120), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+    attempt = relationship("AssessmentAttempt")
