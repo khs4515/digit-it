@@ -6,7 +6,6 @@ Student learning and performance analytics platform.
 
 - Full Name: Kethinedi Hemanth Sathyanarayana
 - Roll Number: 2311cs040086
-- GitHub Repository: [Public repository URL]
 - Deployed Application: [Live application URL]
 - Demo Video: [Video URL, maximum 15 minutes]
 
