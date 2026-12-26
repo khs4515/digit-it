@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Check,
   CheckCheck,
+  Clock,
   Pencil,
   Plus,
   Send,
@@ -42,6 +43,8 @@ export default function AIStudioPage() {
   const [notice, setNotice] = useState('');
 
   const [editQ, setEditQ] = useState(null);
+  const [timerDraft, setTimerDraft] = useState('');
+  const [savingTimer, setSavingTimer] = useState(false);
   const [editForm, setEditForm] = useState({});
   const [manualOpen, setManualOpen] = useState(false);
   const [manualForm, setManualForm] = useState({
@@ -81,6 +84,10 @@ export default function AIStudioPage() {
   }, [loadAssessments]);
 
   const activeAssessment = assessments.find((a) => a.id === Number(selectedAssessmentId));
+
+  useEffect(() => {
+    if (activeAssessment) setTimerDraft(String(activeAssessment.duration_minutes));
+  }, [activeAssessment]);
 
   const loadQuestions = useCallback(async () => {
     if (!activeAssessment) return;
@@ -168,6 +175,23 @@ export default function AIStudioPage() {
       setAssessments(await api.get('/assessments'));
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function handleSaveTimer() {
+    if (!activeAssessment) return;
+    setSavingTimer(true);
+    setError('');
+    try {
+      await api.put(`/assessments/${activeAssessment.id}`, {
+        duration_minutes: Number(timerDraft),
+      });
+      setNotice(`Timer set to ${timerDraft} minutes for "${activeAssessment.title}".`);
+      setAssessments(await api.get('/assessments'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingTimer(false);
     }
   }
 
@@ -366,7 +390,27 @@ export default function AIStudioPage() {
                   <Badge variant="danger">{activeAssessment.rejected_count} rejected</Badge>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <input
+                    type="number"
+                    min={1}
+                    max={240}
+                    className="input-field w-20 py-1 text-xs"
+                    value={timerDraft}
+                    onChange={(e) => setTimerDraft(e.target.value)}
+                    title="Assessment timer in minutes"
+                  />
+                  <span className="text-xs text-slate-500">mins</span>
+                  <button
+                    onClick={handleSaveTimer}
+                    disabled={savingTimer}
+                    className="btn-secondary py-1.5 px-3 text-xs"
+                  >
+                    {savingTimer ? 'Saving...' : 'Set Timer'}
+                  </button>
+                </div>
                 {activeAssessment.pending_count > 0 && (
                   <button onClick={handleApproveAll} className="btn-secondary py-1.5 px-3 text-xs">
                     <CheckCheck className="h-3.5 w-3.5 text-emerald-600" /> Approve All Pending

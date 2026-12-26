@@ -249,7 +249,7 @@ export default function AssessmentBuilder() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label-text">Duration (Minutes)</label>
+              <label className="label-text">Assessment Timer (Minutes)</label>
               <input type="number" min={1} max={240} className="input-field" required value={form.duration_minutes} onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })} />
             </div>
             <div>
