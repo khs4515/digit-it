@@ -50,7 +50,7 @@ Build a full-stack web app where instructors manage courses, generate AI assessm
 | :--- | :--- | :--- |
 | Frontend | React or Next.js | React 18.3.1, Vite 6.0.5, Tailwind CSS 3.4.17 |
 | Backend | Node.js or Python | Python 3.11, FastAPI 0.115.6, Uvicorn 0.34.0 |
-| Database | PostgreSQL, MySQL, or MongoDB | MySQL 8.0+ in production; SQLite for local and Render |
+| Database | PostgreSQL, MySQL, or MongoDB | MySQL 8.0+ (local or managed cloud MySQL such as TiDB Cloud); SQLite for local preview and tests |
 | AI | Any suitable model or API | Gemini optional; built-in zero-key engine is default |
 | Version control | GitHub | GitHub |
 | UI and deployment | Responsive web design; any hosting | Responsive React UI; Docker on Render |
@@ -60,13 +60,15 @@ Notes:
 - Python is one of the two allowed backend languages.
 - React is one of the two allowed frontend frameworks.
 - MySQL is one of the three allowed databases.
+- SQLite is only for local preview and tests.
+- Render Free has a temporary filesystem. Production on Render must point `DATABASE_URL` to a managed MySQL database. See Section 13.
 - AI works without an API key because the built-in engine is the default.
 
 ## 6. Architecture
 
 - Frontend: React single-page app built with Vite.
-- Backend: Python,FastAPI with SQLAlchemy ORM.
-- Database: MySQL 8.0+ in production.
+- Backend: Python, FastAPI with SQLAlchemy ORM.
+- Database: MySQL 8.0+ in production (local, Docker, or managed cloud MySQL), SQLite for local preview and tests.
 - AI: Gemini optional. Built-in engine generates and evaluates questions when no key is set.
 - Deployment: Docker image. FastAPI serves the API and built frontend on one port.
 - API base path: `/api/v1`.
@@ -231,7 +233,6 @@ After startup, open:
 - Swagger docs: `http://localhost:8000/docs`
 
 ## 13. Deployment Scripts
-
 ### Windows: `scripts/deploy-windows.ps1`
 
 Checks and installs:
@@ -289,6 +290,31 @@ Useful options:
 - `--port`
 - `--mysql-port`
 - `--bind-host`
+
+### Render deployment: keep data on every deploy
+
+Render Free services use a temporary filesystem. Any SQLite file inside the container is erased on each deploy, restart, and after 15 minutes without traffic. Demo data is then seeded again, and all users, courses, attempts, answers, and results are lost. This is why the live site resets.
+
+To keep data, point the service at a managed MySQL database:
+
+1. Create a free TiDB Cloud Starter cluster at `https://tidbcloud.com` (MySQL-compatible, no credit card).
+2. Open the cluster SQL editor and run: `CREATE DATABASE learnanalytics_db;`
+3. Copy the connection host, port (usually `4000`), user, and password.
+4. In Render, open the `scholarpulse` service, then Environment.
+5. Set `DATABASE_URL` to `mysql+pymysql://<user>:<password>@<host>:<port>/learnanalytics_db`. URL-encode special characters in the password.
+6. Set `DB_SSL` to `true`.
+7. Save and deploy again.
+
+After this, data stays in the managed database across deploys and restarts. `AUTO_SEED=true` adds demo data only when the database has no users, so existing data is not replaced.
+
+The `/api/v1/health` response shows `data_persistence` as `managed-mysql` when the external database is connected. It shows `container-file-check-disk` when production still uses a SQLite file.
+
+Other options:
+
+- Paid Render plan plus a persistent disk mounted at `/var/data`: set `DATABASE_URL` to `sqlite:////var/data/scholarpulse.db` and `DB_SSL` to `false`.
+- Any other managed MySQL 8 provider: use its connection URL and set `DB_SSL` to `true` when it requires TLS.
+
+Uploaded material files are stored in `UPLOAD_DIR`. On Render Free this folder is temporary. The material text and questions stay in the database, but the original uploaded file needs a persistent disk or external file storage to survive a restart.
 
 ## 14. Step-by-Step Explanation After Execution
 
@@ -373,7 +399,7 @@ cd frontend
 npm run build
 ```
 
-The backend test suite includes 51 tests. The end-to-end script includes 10 suites.
+The backend test suite includes 52 tests. The end-to-end script includes 10 suites.
 
 ## 16. Configuration Reference
 
@@ -382,7 +408,10 @@ Important backend settings in `backend/.env`:
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `ENVIRONMENT` | `production` in deployed `.env` | Set `production` to enforce the strong JWT secret guard |
-| `DATABASE_URL` | MySQL URL | Database connection string |
+| `DATABASE_URL` | MySQL URL | Database connection string. On Render, set it to a managed MySQL URL |
+| `DB_SSL` | `false` | Set `true` when the managed MySQL database requires TLS (TiDB Cloud and most cloud MySQL services) |
+| `DB_SSL_CA` | blank | Optional CA certificate file path for TLS verification |
+| `DB_SSL_VERIFY` | `true` | Set `false` only when the provider gives no verifiable hostname |
 | `JWT_SECRET_KEY` | Random per deployment | HMAC signing key, minimum 32 characters |
 | `JWT_ACCESS_EXPIRE_MINUTES` | `30` | Access token lifetime |
 | `BCRYPT_ROUNDS` | `12` | Password hashing cost |
@@ -398,7 +427,7 @@ Important backend settings in `backend/.env`:
 | `UPLOAD_DIR` | `uploads` | Upload storage folder |
 | `GEMINI_API_KEY` | blank | Optional AI provider key |
 | `GEMINI_MODEL` | `gemini-2.0-flash` | Optional AI model name |
-| `AUTO_SEED` | `true` | Seed demo data on first start with an empty database |
+| `AUTO_SEED` | `true` | Seed demo data on first start with an empty database. Existing data is not replaced |
 
 Frontend setting in `frontend/.env`:
 

@@ -11,8 +11,15 @@ class Settings(BaseSettings):
     API_VERSION: str = "v1"
     ENVIRONMENT: str = "development"
 
-    # Primary Database: MySQL 8.0+
+    # Primary Database: MySQL 8.0+ (local, Docker, or managed MySQL/TiDB Cloud).
+    # On Render Free, the container disk is temporary. Set DATABASE_URL to a
+    # managed database in the Render dashboard. Data in the container is lost
+    # on every deploy, restart, and idle spin-down.
     DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/learnanalytics_db"
+    # TLS for managed MySQL providers (TiDB Cloud, Aiven, etc.).
+    DB_SSL: bool = False
+    DB_SSL_CA: str = ""
+    DB_SSL_VERIFY: bool = True
 
     # JWT Session & Token Security
     JWT_SECRET_KEY: str = "dev-only-secret-change-in-production-9f8e7d6c5b4a"
@@ -69,6 +76,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT.lower() == "production"
+
+    @property
+    def uses_ephemeral_sqlite(self) -> bool:
+        """SQLite in production is durable only when a persistent disk is mounted."""
+        return self.is_production and self.is_sqlite
 
 
 settings = Settings()

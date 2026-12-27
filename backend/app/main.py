@@ -55,6 +55,13 @@ async def lifespan(_app: FastAPI):
         raise
     finally:
         db.close()
+    if settings.uses_ephemeral_sqlite:
+        logger.warning(
+            "Production is using a SQLite file inside the container. "
+            "Data is lost on every redeploy, restart, and idle spin-down. "
+            "Set DATABASE_URL to a managed MySQL database (with DB_SSL=true) "
+            "or mount a persistent disk for the SQLite file."
+        )
     logger.info(
         "ScholarPulse API started app=%s api_version=%s database=%s",
         settings.APP_NAME,
@@ -185,6 +192,11 @@ def health_check():
         "app": settings.APP_NAME,
         "api_version": settings.API_VERSION,
         "database_dialect": "mysql" if settings.is_mysql else "sqlite",
+        "data_persistence": (
+            "managed-mysql"
+            if settings.is_mysql
+            else ("container-file-check-disk" if settings.is_production else "local-file")
+        ),
         "ai_provider": f"Gemini AI ({settings.GEMINI_MODEL})" if settings.GEMINI_API_KEY else "Built-in NLP Engine (Zero-Key Mode)",
     }
 

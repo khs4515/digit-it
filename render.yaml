@@ -1,7 +1,20 @@
 # Render Blueprint for ScholarPulse (single free web service).
 # The Docker image builds the React frontend and serves it together with the
-# FastAPI backend from one URL. Data lives in SQLite inside the container and
-# is re-seeded with the demo data on every fresh start.
+# FastAPI backend from one URL.
+#
+# IMPORTANT: Render Free web services have a temporary filesystem. User data
+# stored inside the container (SQLite file, uploads) is erased on every
+# deploy, restart, and after 15 minutes without traffic.
+#
+# Keep data with a managed MySQL-compatible database:
+#   1. Create a free TiDB Cloud Starter cluster at https://tidbcloud.com
+#   2. Create database `learnanalytics_db` in the cluster.
+#   3. In Render -> scholarpulse -> Environment, set:
+#        DATABASE_URL = mysql+pymysql://<user>:<password>@<host>:4000/learnanalytics_db
+#        DB_SSL = true
+#   4. Deploy again.
+# With AUTO_SEED=true, demo data is added only when the database is empty.
+# Existing users, courses, attempts, answers, and results stay stored.
 services:
   - type: web
     name: scholarpulse
@@ -14,7 +27,9 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
-        value: sqlite:///./scholarpulse.db
+        sync: false
+      - key: DB_SSL
+        value: "true"
       - key: AUTO_SEED
         value: "true"
       - key: JWT_SECRET_KEY

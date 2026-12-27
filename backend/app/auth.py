@@ -78,6 +78,14 @@ def get_current_user(
     user = db.query(User).filter(User.id == user_id).first()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account inactive or not found")
+    # Guard against stale browser tokens that point at a different account after
+    # a database reset (user IDs get reused when demo data is seeded again).
+    token_email = str(payload.get("email") or "").strip().lower()
+    if token_email and token_email != (user.email or "").strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session is no longer valid. Please sign in again.",
+        )
     # Password resets bump token_version, which immediately revokes older sessions.
     if int(payload.get("ver", 0)) != int(user.token_version or 0):
         logger.warning("Rejected token with stale version for user_id=%s", user.id)

@@ -292,6 +292,9 @@ Use this sequence to explain the running application. Each step takes about one 
 | :--- | :--- | :--- |
 | `ENVIRONMENT` | `production` in deployed `.env` | Set `production` to enforce the strong JWT secret guard. |
 | `DATABASE_URL` | MySQL URL | `mysql+pymysql://user:password@127.0.0.1:3306/learnanalytics_db` |
+| `DB_SSL` | `false` | Set `true` for managed MySQL that needs TLS (TiDB Cloud, cloud MySQL) |
+| `DB_SSL_CA` | blank | Optional CA certificate file path for TLS |
+| `DB_SSL_VERIFY` | `true` | Set `false` only if the provider hostname cannot be verified |
 | `JWT_SECRET_KEY` | Random per deployment | HMAC signing key. Must be 32+ characters. |
 | `JWT_ACCESS_EXPIRE_MINUTES` | `30` | Access token lifetime. |
 | `JWT_ISSUER`, `JWT_AUDIENCE` | `scholarpulse-api`, `scholarpulse-clients` | Token issuer and audience validation. |
@@ -306,7 +309,7 @@ Use this sequence to explain the running application. Each step takes about one 
 | `LOG_DIR`, `LOG_RETENTION_DAYS` | `logs`, `7` | Log folder and auto-purge age. |
 | `UPLOAD_DIR` | `uploads` | Upload storage folder. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | blank, `gemini-2.0-flash` | Optional AI provider. |
-| `AUTO_SEED` | `true` | Seed demo data on first start with an empty database. |
+| `AUTO_SEED` | `true` | Seed demo data on first start with an empty database. Existing data is kept. |
 
 ---
 
@@ -324,6 +327,7 @@ Use this sequence to explain the running application. Each step takes about one 
 | Login shows "account is locked" | Wait 15 minutes, or sign in as Admin, open Users, and click the unlock icon for that account. |
 | Page loads but API calls fail | Confirm the backend is running and open `/api/v1/health`. Check `CORS_ORIGINS` in `backend/.env` when the frontend runs on another origin. |
 | Log in at `/admin/logs` shows no entries | Use the application first, then click Refresh. Logs are written in real time. |
+| Live Render site resets users, exams, and results after a redeploy or idle time | Render Free has a temporary filesystem. Set `DATABASE_URL` to a managed MySQL database and `DB_SSL=true` in the Render Environment tab, then deploy again. See README Section 13. |
 
 ---
 
